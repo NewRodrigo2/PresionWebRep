@@ -85,11 +85,14 @@ Persistencia centralizada en PostgreSQL y acceso 24/7 vía HTTPS, Excluido del M
 4. Inconsistencias y Vacíos Detectados Durante la Revisión
 A lo largo de los documentos se identificaron puntos que conviene aclarar o unificar para evitar ambigüedades al programar:
 
-    1. Fragmentos incompletos en los textos originales: DOC-203 se cortaba en M-005 sin detallar M-006 a M-010; DOC-300 se cortaba al iniciar Componentes del Sistema; y DOC-400 se detenía al abrir CREATE TABLE medicos.
     2. Fecha y hora de la lectura (CU-002 vs. CU-301 vs. DOC-400): CU-301 indica que el sistema registra fecha y hora del servidor al recibir la lectura, mientras que DOC-001 y DOC-400 consideran fecha y hora de la medición y creado_en de auditoría. Si un paciente anota en la app una lectura tomada minutos antes o con retraso de conexión, distinguir entre fecha_hora (momento de la medición, por defecto ahora) y creado_en (marca temporal de recepción en servidor, preferiblemente en TIMESTAMPTZ) evita perder precisión clínica.
+    
     3. Alcance de la configuración de umbrales (DOC-203 vs. DOC-301 / DOC-400): En M-008 se menciona tanto configuración general como personalizada por paciente, mientras que en el modelo configuracion_alertas aparece 1:1 con medicos. Debe definirse explícitamente si en el MVP el umbral es único por médico (o global con valores por defecto) para no complicar el esquema ni la lógica de cálculo de estados.
+    
     4. Criterio de Sin Lecturas Recientes (M-003): El filtro aparece en el listado médico, pero no especifica el umbral temporal (por ejemplo, más de 24 h, 48 h o 72 h sin nuevas lecturas).
+    
     5. Pequeñas diferencias de nomenclatura y datos de ejemplo: En DOC-202 el cuarto filtro se llama Todo en historial (P-004) y Histórico en gráficas (P-006); en DOC-203 el ejemplo de María López aparece en Rojo (190 / 120) en M-002 y en Amarillo (150/95) en M-003; y en DOC-001 / DOC-202 / DOC-203 convendrá alinear las decisiones y numeraciones de documentos (DOC-300, DOC-301, DOC-302, DOC-400, DOC-500) en MEMORIA_PROYECTO.md.
+    
 5. Observaciones y Propuestas de Mejora
 A continuación se consolidan todas las mejoras propuestas para fortalecer la calidad, seguridad, mantenibilidad y usabilidad del sistema sin romper el alcance del MVP:
 5.1 Mejoras de Arquitectura y Backend
