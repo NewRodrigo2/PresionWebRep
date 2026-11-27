@@ -466,9 +466,6 @@ PACIENTES      MEDICOS
 │ sistolica         │
 │ diastolica        │
 │ pulso             │
-│ comentarios       │
-│ origen            │
-│ creado_en         │
 └───────────────────┘
 MEDICOS
     │
