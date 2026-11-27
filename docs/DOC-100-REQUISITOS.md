@@ -1,6 +1,7 @@
-# DOC-100 - PRODUCT REQUIREMENTS DOCUMENT
-Visión:
-Facilitar el seguimiento remoto de pacientes hipertensos.
+# DOC-100 - PRODUCT EQUIREMENTS DOCUMENT
+
+Visión:Facilitar el seguimiento remoto de pacientes hipertensos.
+
 Objetivos Paciente:
 - Registrar presión.
 - Ver historial.
