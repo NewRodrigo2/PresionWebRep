@@ -39,12 +39,12 @@ El proyecto busca eliminar la dispersión de información clínica que hoy ocurr
 El MVP (versión 1.0) está acotado para salir rápido, mantenerse con facilidad por un desarrollador independiente y entregar valor real:
 
 Incluido en el MVP	Excluido del MVP
-Inicio de sesión y autenticación por rol (PACIENTE, MEDICO, ADMIN)	Inteligencia Artificial (IA)
-Registro manual de lecturas (Fecha, Hora, Sistólica, Diastólica, Pulso)	Integración Bluetooth o con dispositivos médicos específicos
-Historial de mediciones y visualización de gráficas de evolución	Chat médico-paciente o mensajería interna
-Dashboard médico multipaciente y gestión de pacientes/asignaciones	Videollamadas
-Alertas visuales mediante semáforo de estados (Verde, Amarillo, Rojo) y configuración de umbrales	Generación automática o flujo principal basado en PDFs
-Persistencia centralizada en PostgreSQL y acceso 24/7 vía HTTPS	Notificaciones Push avanzadas e integración hospitalaria / EHR
+Inicio de sesión y autenticación por rol (PACIENTE, MEDICO, ADMIN),Excluido del MVP	Inteligencia Artificial (IA)
+Registro manual de lecturas (Fecha, Hora, Sistólica, Diastólica, Pulso), Excluido del MVP	Integración Bluetooth o con dispositivos médicos específicos
+Historial de mediciones y visualización de gráficas de evolución, Excluido del MVP	Chat médico-paciente o mensajería interna
+Dashboard médico multipaciente y gestión de pacientes/asignaciones, Excluido del MVP	Videollamadas
+Alertas visuales mediante semáforo de estados (Verde, Amarillo, Rojo) y configuración de umbrales, Excluido del MVP	Generación automática o flujo principal basado en PDFs
+Persistencia centralizada en PostgreSQL y acceso 24/7 vía HTTPS, Excluido del MVP	Notificaciones Push avanzadas e integración hospitalaria / EHR
 3. Análisis por Documento y Componente del Sistema
 3.1 Requisitos, Historias de Usuario y Casos de Uso (DOC-001, DOC-100, DOC-101, DOC-102)
     • Actores definidos:
