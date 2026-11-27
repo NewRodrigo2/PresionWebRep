@@ -2,10 +2,10 @@
 
 Estado actual en Fase de Análisis y Diseño
 
-Proyecto:Monitor de Presión Arterial para Seguimiento Médico,
+Proyecto: Monitor de Presión Arterial para Seguimiento Médico,
 Crear una plataforma propia para seguimiento de presión arterial.
 
-Objetivo:Permitir que pacientes registren manualmente su presión arterial y que los médicos puedan seguir múltiples pacientes desde una plataforma web.
+Objetivo: Permitir que pacientes registren manualmente su presión arterial y que los médicos puedan seguir múltiples pacientes desde una plataforma web.
 
 Filosofía del producto
 La simplicidad es más importante que las funciones.
@@ -154,11 +154,3 @@ Decisiones importantes tomadas
 ✅ El sistema estará orientado a múltiples pacientes.
 ✅ Se priorizará la facilidad de uso sobre la cantidad de funciones.
 ✅ Se comenzará con un MVP pequeño y funcional.
-
-Próximos documentos
-    1. Wireframes funcionales. 
-    2. Casos de uso. 
-    3. API REST. 
-    4. Esquema PostgreSQL. 
-    5. Estructura del proyecto FastAPI. 
-    6. Desarrollo del MVP. 
