@@ -66,27 +66,17 @@ Proporcionar una visión rápida del estado de todos los pacientes.
 ---
 ## Diseño
 Resumen General
-Pacientes Totales:
-[ 120 ]
-Pacientes Verdes:
-[ 90 ]
-Pacientes Amarillos:
-[ 20 ]
-Pacientes Rojos:
-[ 10 ]
+Pacientes Totales: [ 120 ]
+Pacientes Verdes: [ 90 ]
+Pacientes Amarillos: [ 20 ]
+Pacientes Rojos: [ 10 ]
 ---
 Pacientes con Alertas
-🔴 Pedro Gómez
-180 / 110
-Hace 30 minutos
+🔴 Pedro Gómez, 180 / 110, Hace 30 minutos
 ---
-🔴 María López
-190 / 120
-Hace 1 hora
+🔴 María López, 190 / 120, Hace 1 hora
 ---
-🟡 José Ramírez
-150 / 95
-Hace 3 horas
+🟡 José Ramírez. 150 / 95, Hace 3 horas
 ---
 ## Acciones
 Ver Paciente
@@ -124,23 +114,15 @@ Ver Detalle
 Consultar la evolución clínica completa.
 ---
 ## Diseño
-Nombre:
-Juan Pérez
-Edad:
-62 años
-Teléfono:
-341-XXX-XXXX
-Fecha Registro:
-01/10/2026
+Nombre: Juan Pérez
+Edad: 62 años
+Teléfono: 341-XXX-XXXX
+Fecha Registro: 01/10/2026
 ---
-Última Lectura
-128 / 82
-Pulso:
-72
-Fecha:
-25/11/2026
-Estado:
-VERDE
+Última Lectura: 128 / 82
+Pulso: 72
+Fecha: 25/11/2026
+Estado: VERDE
 ---
 ## Acciones
 Ver Historial
@@ -238,14 +220,10 @@ Restaurar valores por defecto
 Consultar información de la cuenta del médico y acceder al cambio de contraseña.
 ---
 ## Diseño
-Nombre:
-Dr. Carlos Mendoza
-Especialidad:
-Medicina Interna
-Correo:
-c.mendoza@ejemplo.com
-Pacientes Asignados:
-120
+Nombre: Dr. Carlos Mendoza
+Especialidad: Medicina Interna
+Correo: c.mendoza@ejemplo.com
+Pacientes Asignados: 120
 ---
 [ CAMBIAR CONTRASEÑA ]
 [ CERRAR SESIÓN ]
