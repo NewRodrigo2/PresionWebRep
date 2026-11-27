@@ -1,0 +1,302 @@
+# DOC-203
+# Wireframes Funcionales - Portal Médico
+Versión: 1.0
+Estado: Aprobado
+---
+# Objetivo
+Definir las pantallas del Portal Médico para el MVP.
+Principio rector: "Un médico debe identificar en menos de 60 segundos qué pacientes requieren atención."
+-------------------------------------------
+# Perfil del Usuario
+Usuario:
+- Médico Familiar
+- Médico Internista
+- Cardiólogo
+Nivel tecnológico esperado:
+- Básico
+- Intermedio
+Dispositivo principal:
+- PC
+- Laptop
+Dispositivo secundario:
+- Tablet
+---
+# Flujo General
+Login
+↓
+Dashboard
+↓
+Lista de Pacientes
+↓
+Detalle de Paciente
+↓
+Historial / Gráficas
+---
+# Menú Principal
+Opciones disponibles:
+- Dashboard
+- Pacientes
+- Alertas
+- Configuración
+- Mi Perfil
+- Cerrar Sesión
+---
+# M-001
+# Pantalla Login Médico
+## Objetivo
+Permitir acceso seguro al portal.
+---
+## Diseño
+Correo Electrónico
+[________________]
+Contraseña
+[________________]
+[ INICIAR SESIÓN ]
+---
+## Acciones
+Iniciar sesión
+---
+## Resultado
+Acceso al Dashboard.
+---
+# M-002
+# Dashboard Principal
+## Objetivo
+Proporcionar una visión rápida del estado de todos los pacientes.
+---
+## Diseño
+Resumen General
+Pacientes Totales:
+[ 120 ]
+Pacientes Verdes:
+[ 90 ]
+Pacientes Amarillos:
+[ 20 ]
+Pacientes Rojos:
+[ 10 ]
+---
+Pacientes con Alertas
+🔴 Pedro Gómez
+180 / 110
+Hace 30 minutos
+---
+🔴 María López
+190 / 120
+Hace 1 hora
+---
+🟡 José Ramírez
+150 / 95
+Hace 3 horas
+---
+## Acciones
+Ver Paciente
+Ver Todas las Alertas
+Ir a Pacientes
+---
+# M-003
+# Listado de Pacientes
+## Objetivo
+Consultar todos los pacientes asignados.
+---
+## Diseño
+Buscar Paciente
+[________________]
+---
+| Nombre | Última Lectura | Estado | Última Actualización |
+|----------|----------|----------|----------|
+| Juan Pérez | 125/80 | Verde | Hoy |
+| José López | 150/95 | Amarillo | Hoy |
+| Pedro Gómez | 180/110 | Rojo | Hoy |
+---
+## Filtros
+Todos
+Verdes
+Amarillos
+Rojos
+Sin Lecturas Recientes en las ultimas 72 horas
+---
+## Acciones
+Ver Detalle
+---
+# M-004
+# Detalle de Paciente
+## Objetivo
+Consultar la evolución clínica completa.
+---
+## Diseño
+Nombre:
+Juan Pérez
+Edad:
+62 años
+Teléfono:
+341-XXX-XXXX
+Fecha Registro:
+01/10/2026
+---
+Última Lectura
+128 / 82
+Pulso:
+72
+Fecha:
+25/11/2026
+Estado:
+VERDE
+---
+## Acciones
+Ver Historial
+Ver Gráficas
+Configurar Alertas
+—
+
+| 24/11/2026 | 08:00 | 124 | 80 | 70 |
+| 23/11/2026 | 08:30 | 130 | 84 | 74 |
+---
+## Filtros
+- Últimos 7 días
+- Últimos 30 días
+- Últimos 90 días
+- Todo
+---
+## Acciones
+Filtrar por período
+Volver al Detalle
+---
+# M-006
+# Gráficas del Paciente
+## Objetivo
+Visualizar la evolución temporal de presión arterial y pulso para detectar tendencias.
+---
+## Diseño
+Paciente: Juan Pérez
+Período: [ 7 días | 30 días | 90 días | Todo ]
+---
+Gráfica Presión Sistólica (con líneas de referencia de umbrales)
+Gráfica Presión Diastólica (con líneas de referencia de umbrales)
+Gráfica Pulso
+---
+## Acciones
+Cambiar período
+Volver al Detalle
+---
+# M-007
+# Centro de Alertas
+## Objetivo
+Listar únicamente a los pacientes en estado Amarillo o Rojo para atención prioritaria.
+---
+## Diseño
+Filtro:
+[ Todas | Solo Rojas | Solo Amarillas ]
+---
+| Paciente | Lectura | Pulso | Estado | Fecha / Hora |
+|----------|---------|-------|--------|--------------|
+| María López | 190 / 120 | 98 | Rojo | 25/11/2026 07:30 |
+| Pedro Gómez | 180 / 110 | 92 | Rojo | 25/11/2026 08:00 |
+| José Ramírez | 150 / 95 | 84 | Amarillo | 25/11/2026 05:30 |
+---
+## Acciones
+Filtrar por gravedad
+Ver Detalle de Paciente
+---
+# M-008
+# Configuración de Umbrales
+## Objetivo
+Definir los rangos clínicos que determinan los estados Verde, Amarillo y Rojo.
+---
+## Diseño
+Alcance:
+(•) Configuración general (aplica por defecto a mis pacientes)
+( ) Configuración personalizada por paciente: [ Seleccionar paciente ▼ ]
+---
+Estado Verde (Controlado)
+Sistólica: [ 90 ] a [ 129 ]
+Diastólica: [ 60 ] a [ 84 ]
+Pulso: [ 60 ] a [ 99 ]
+---
+Estado Amarillo (Precaución)
+Sistólica: [ 130 ] a [ 179 ] (o < 90)
+Diastólica: [ 85 ] a [ 109 ] (o < 60)
+Pulso: [ 100 ] a [ 119 ] (o < 50)
+---
+Estado Rojo (Atención Prioritaria)
+Sistólica: ≥ [ 180 ] (o ≤ 80)
+Diastólica: ≥ [ 110 ] (o ≤ 50)
+Pulso: ≥ [ 120 ] (o ≤ 45)
+---
+[ GUARDAR UMBRALES ]   [ RESTAURAR VALORES POR DEFECTO ]
+---
+## Validaciones
+- Los rangos no deben traslaparse de forma inconsistente
+- Valores numéricos positivos dentro de límites fisiológicos
+---
+## Acciones
+Guardar configuración
+Restaurar valores por defecto
+---
+# M-009
+# Mi Perfil
+## Objetivo
+Consultar información de la cuenta del médico y acceder al cambio de contraseña.
+---
+## Diseño
+Nombre:
+Dr. Carlos Mendoza
+Especialidad:
+Medicina Interna
+Correo:
+c.mendoza@ejemplo.com
+Pacientes Asignados:
+120
+---
+[ CAMBIAR CONTRASEÑA ]
+[ CERRAR SESIÓN ]
+---
+## Acciones
+Cambiar Contraseña
+Cerrar Sesión
+---
+# M-010
+# Cambio de Contraseña
+## Objetivo
+Permitir la actualización segura de la contraseña del médico.
+---
+## Diseño
+Contraseña Actual
+[________________]
+Nueva Contraseña
+[________________]
+Confirmar Nueva Contraseña
+[________________]
+---
+[ GUARDAR ]   [ CANCELAR ]
+---
+## Validaciones
+- Mínimo 8 caracteres
+- Coincidencia entre nueva contraseña y confirmación
+---
+# Pantallas MVP (Portal Médico)
+Incluidas:
+✅ M-001 Pantalla Login Médico
+✅ M-002 Dashboard Principal
+✅ M-003 Listado de Pacientes
+✅ M-004 Detalle de Paciente
+✅ M-005 Historial de Lecturas
+✅ M-006 Gráficas del Paciente
+✅ M-007 Centro de Alertas
+✅ M-008 Configuración de Umbrales
+✅ M-009 Mi Perfil
+✅ M-010 Cambio de Contraseña
+---
+# Fuera del MVP
+❌ Exportación automática a PDF
+❌ Chat médico-paciente
+❌ Notificaciones Push
+❌ Videollamadas
+❌ Inteligencia Artificial
+---
+# Resultado Esperado
+Un médico debe ser capaz de:
+1. Iniciar sesión en el navegador.
+2. Identificar en el Dashboard o en Alertas qué pacientes están en Rojo o Amarillo.
+3. Abrir el detalle, historial o gráficas del paciente para tomar decisiones clínicas.
+Tiempo objetivo:
+Menos de 60 segundos.

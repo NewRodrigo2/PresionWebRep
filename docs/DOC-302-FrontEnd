@@ -1,0 +1,93 @@
+DOC-302 — Arquitectura Frontend (PWA Paciente y Portal Médico)
+Versión: 1.0
+
+Estado: Borrador para revisión
+
+Proyecto: Monitor de Presión Arterial para Seguimiento Médico
+
+Base documental: DOC-202, DOC-203, DOC-300, DOC-301 y DOC-500
+
+1. Objetivo y Principios Frontend
+Definir la arquitectura de interfaz y consumo de API para las dos experiencias web del sistema sobre el backend único en FastAPI (/api/v1 sobre HTTPS):
+    • Separación clara de experiencias: Aunque ambas interfaces consumen la misma API REST y usan autenticación JWT, se diseñan con prioridades distintas:
+        ◦ PWA del Paciente (DOC-202): Simplicidad extrema, registro en menos de 15 segundos, accesibilidad para adultos mayores (fuente mínima de 18 px, botones de al menos 56 px, alto contraste, pocas acciones por pantalla) e instalable desde el navegador.
+        ◦ Portal Médico (DOC-203): Triaje clínico en menos de 60 segundos desde PC, laptop o tablet en navegador web, con dashboard multipaciente, semáforo (VERDE, AMARILLO, ROJO), filtros, historial, gráficas y configuración de umbrales.
+    • Lógica clínica centralizada en el backend: El frontend no calcula ni reimplementa reglas de alerta ni fórmulas de prioridad; muestra el estado (VERDE, AMARILLO, ROJO) y los datos devueltos por FastAPI, realizando únicamente validaciones básicas de formato/rango para dar respuesta inmediata al usuario.
+    • Mantenibilidad por un desarrollador independiente: Componentes modulares, cliente HTTP centralizado con manejo de token JWT y errores uniformes, sin dependencias pesadas ni flujos fuera del MVP (sin chat, videollamadas, Bluetooth, IA, notificaciones push ni PDFs).
+2. Arquitectura General de Clientes
+Plaintext
+┌────────────────────────────────────┐
+│        PWA PACIENTE (DOC-202)      │
+│  Captura rápida (<15s), Historial, │
+│  Gráficas, Mi Cuenta, Cambio Pass  │
+└─────────────────┬──────────────────┘
+                  │ HTTPS + Bearer JWT
+                  ▼
+┌────────────────────────────────────┐
+│      BACKEND FASTAPI (/api/v1)     │
+│   Auth, Lecturas, Médico, Admin    │
+└─────────────────▲──────────────────┘
+                  │ HTTPS + Bearer JWT
+┌─────────────────┴──────────────────┐
+│      PORTAL MÉDICO (DOC-203)       │
+│  Dashboard, Pacientes, Alertas,    │
+│  Detalle, Historial, Gráficas,     │
+│  Umbrales, Perfil                  │
+└────────────────────────────────────┘
+3. PWA del Paciente (DOC-202)
+3.1 Capacidades PWA y Accesibilidad
+    • Instalación y manifiesto (manifest.webmanifest): Permite añadir el acceso directo a la pantalla de inicio en teléfonos o tablets sin tienda de aplicaciones, con nombre visible, icono claro y orientación limpia.
+    • Service Worker (sw.js) acotado: Cachea recursos estáticos de la interfaz para cargas rápidas y mostrar aviso claro si no hay conexión a internet, evitando sincronización compleja en segundo plano que complique el MVP.
+    • Ergonomía para adultos mayores:
+        ◦ Tipografía base desde 18 px y números tabulares legibles.
+        ◦ Botones principales de alto mínimo 56 px, espaciado amplio y alto contraste.
+        ◦ Campos numéricos con inputmode="numeric" para abrir el teclado numérico directo en Sistólica (80-300), Diastólica (40-200) y Pulso (30-250).
+3.2 Estructura de Vistas y Flujo (P-001 a P-008)
+    • P-001 Login: Formulario de correo y contraseña conectado a POST /api/v1/auth/login.
+    • P-002 Pantalla Principal (Registro Rápido): Enfoque directo en Sistólica, Diastólica y Pulso y botón GUARDAR LECTURA (POST /api/v1/lecturas), con navegación discreta a Inicio, Historial, Gráficas, Mi Cuenta y Cerrar Sesión.
+    • P-003 Confirmación: Muestra confirmación visual inmediata, última lectura guardada (Sistólica / Diastólica y Pulso) y botones grandes para NUEVA LECTURA o VER HISTORIAL.
+    • P-004 Historial: Listado cronológico con filtros Últimos 7 días, Últimos 30 días, Últimos 90 días y Todo (GET /api/v1/lecturas/me?dias=...).
+    • P-005 Detalle de Lectura: Muestra fecha, hora, sistólica, diastólica, pulso y Estado (VERDE, AMARILLO, ROJO) desde GET /api/v1/lecturas/me/{lectura_id}.
+    • P-006 Gráficas: Visualización simple de evolución de sistólica, diastólica y pulso por período (7d, 30d, 90d, all) vía GET /api/v1/lecturas/me/graficas.
+    • P-007 Mi Cuenta y P-008 Cambio de Contraseña: Consulta de datos básicos (GET /api/v1/auth/me) y cambio de clave (POST /api/v1/auth/change-password, mínimo 8 caracteres y confirmación).
+4. Portal Médico Web Responsive (DOC-203)
+4.1 Diseño Responsive y Triaje Rápido
+    • Adaptación por dispositivo: Layout fluido para escritorio (PC/laptop) y tablet con navegación persistente (Dashboard, Pacientes, Alertas, Configuración, Mi Perfil, Cerrar Sesión).
+    • Lectura en menos de 60 segundos: Tarjetas de resumen (Pacientes Totales, Verdes, Amarillos, Rojos) y listados prioritarios donde los estados ROJO y AMARILLO destacan visualmente con etiquetas claras y acceso directo a la ficha del paciente.
+4.2 Estructura de Vistas y Flujo (M-001 a M-010)
+    • M-001 Login Médico: Acceso vía POST /api/v1/auth/login verificando rol MEDICO.
+    • M-002 Dashboard Principal: Conteos generales y lista de pacientes con alertas (GET /api/v1/medico/dashboard).
+    • M-003 Listado de Pacientes: Búsqueda por nombre y filtros (Todos, Verdes, Amarillos, Rojos, Sin Lecturas Recientes) sobre GET /api/v1/medico/pacientes.
+    • M-004 Detalle de Paciente: Ficha general, última lectura y estado actual (GET /api/v1/medico/pacientes/{paciente_id}), con enlaces a historial, gráficas y configuración.
+    • M-005 Historial de Lecturas: Tabla de mediciones filtrable por ventana temporal (GET /api/v1/medico/pacientes/{paciente_id}/lecturas).
+    • M-006 Gráficas del Paciente: Series de sistólica, diastólica y pulso con líneas de referencia de umbrales (GET /api/v1/medico/pacientes/{paciente_id}/graficas).
+    • M-007 Centro de Alertas: Vista filtrable por gravedad (Todas, Solo Rojas, Solo Amarillas) vía GET /api/v1/medico/alertas.
+    • M-008 Configuración de Umbrales: Formulario para consultar y actualizar umbrales (GET y PUT /api/v1/medico/umbrales) con validación de rangos y botón para restaurar valores por defecto.
+    • M-009 Mi Perfil y M-010 Cambio de Contraseña: Datos del médico (GET /api/v1/auth/me) y actualización segura de contraseña (POST /api/v1/auth/change-password).
+5. Organización Sugerida de Carpetas y Capa de Cliente HTTP
+Plaintext
+frontend/
+├── pwa-paciente/
+│   ├── public/
+│   │   ├── manifest.webmanifest
+│   │   └── sw.js
+│   └── src/
+│       ├── api/
+│       ├── components/
+│       ├── pages/        # P-001 a P-008
+│       ├── styles/
+│       └── main.tsx      # o main.js
+└── portal-medico/
+    └── src/
+        ├── api/
+        ├── components/
+        ├── pages/        # M-001 a M-010
+        ├── styles/
+        └── main.tsx      # o main.js
+    • Cliente HTTP (src/api/): Centraliza baseURL (/api/v1), adjunta el encabezado Authorization: Bearer <token>, interpreta el formato uniforme { "error": { "code", "message", "details" } } y redirige al login ante respuestas 401 Unauthorized.
+    • Gestión de sesión: Almacena el token y rol de forma consistente y limpia el estado al cerrar sesión (Cerrar Sesión) o expirar el JWT.
+6. Alcance Fuera del MVP en Frontend
+    • Chat médico-paciente o mensajería interna.
+    • Notificaciones Push o alertas sonoras/SMS complejas.
+    • Videollamadas o integración con dispositivos Bluetooth / expedientes clínicos.
+    • Exportación automática de PDFs desde el frontend.

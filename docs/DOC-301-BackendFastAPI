@@ -1,0 +1,598 @@
+DOC-301 - Arquitectura Backend (FastAPI)
+Versión: 2.0
+Estado: Aprobado
+
+1. Objetivo
+Definir la arquitectura backend para el Sistema de Monitorización de Presión Arterial.
+La arquitectura debe cumplir:
+    • Fácil mantenimiento.
+    • Fácil despliegue.
+    • Curva de aprendizaje moderada.
+    • Escalable para cientos o miles de pacientes.
+    • Adaptada a un desarrollador independiente.
+
+2. Principio Fundamental
+El backend es el corazón del sistema.
+Será responsable de:
+    • Seguridad.
+    • Autenticación.
+    • Reglas de negocio.
+    • Persistencia.
+    • Exposición de API REST.
+Toda la lógica clínica deberá vivir en el backend.
+
+3. Arquitectura Seleccionada
+Arquitectura Monolítica Modular.
+┌────────────────────────────┐
+│          FRONTEND          │
+│                            │
+│  PWA Paciente              │
+│  Portal Médico             │
+└──────────────┬─────────────┘
+               │
+               ▼
+┌────────────────────────────┐
+│          FASTAPI           │
+│                            │
+│  Auth                      │
+│  Pacientes                 │
+│  Médicos                   │
+│  Lecturas                  │
+│  Alertas                   │
+│  Administración            │
+└──────────────┬─────────────┘
+               │
+               ▼
+┌────────────────────────────┐
+│        PostgreSQL          │
+└────────────────────────────┘
+
+4. Motivo de la Elección
+Se descartan microservicios.
+Razones:
+    • Sobredimensionados para el proyecto.
+    • Mayor complejidad.
+    • Mayor costo operativo.
+    • Más difícil mantenimiento.
+Un monolito modular es suficiente para:
+    • 10 médicos.
+    • 100 médicos.
+    • 1000 médicos.
+
+5. Estructura del Proyecto
+backend/
+
+├── app/
+│
+├── api/
+│
+├── models/
+│
+├── schemas/
+│
+├── services/
+│
+├── repositories/
+│
+├── auth/
+│
+├── core/
+│
+├── tests/
+│
+├── migrations/
+│
+├── .env
+│
+├── requirements.txt
+│
+└── main.py
+
+6. Descripción de Carpetas
+api/
+Contiene los endpoints REST.
+Ejemplo:
+api/
+
+auth.py
+
+pacientes.py
+
+medicos.py
+
+lecturas.py
+
+admin.py
+
+models/
+Modelos SQLAlchemy.
+Representan tablas.
+Ejemplo:
+Usuario
+
+Paciente
+
+Medico
+
+Lectura
+
+Asignacion
+
+schemas/
+Modelos Pydantic.
+Usados para:
+    • Request
+    • Response
+    • Validaciones
+
+services/
+Contiene lógica de negocio.
+Ejemplos:
+Calcular estado
+
+Validar lecturas
+
+Crear alertas
+
+Obtener dashboard
+
+repositories/
+Acceso a datos.
+Ejemplo:
+buscar_usuario()
+
+crear_lectura()
+
+obtener_lecturas_paciente()
+
+auth/
+Responsable de:
+    • JWT
+    • Contraseñas
+    • Roles
+
+core/
+Configuración global.
+Ejemplo:
+Base de datos
+
+Variables de entorno
+
+Configuraciones generales
+
+7. Patrón de Flujo
+Toda solicitud seguirá:
+Endpoint
+
+↓
+
+Schema
+
+↓
+
+Service
+
+↓
+
+Repository
+
+↓
+
+PostgreSQL
+
+Ejemplo:
+POST /lecturas
+
+↓
+
+LecturaCreateSchema
+
+↓
+
+LecturaService
+
+↓
+
+LecturaRepository
+
+↓
+
+PostgreSQL
+
+8. Servicios del Sistema
+AuthService
+Responsable de:
+    • Login
+    • JWT
+    • Cambio contraseña
+    • Recuperación contraseña
+
+LecturaService
+Responsable de:
+    • Registrar lecturas
+    • Consultar lecturas
+    • Calcular estados
+
+PacienteService
+Responsable de:
+    • Historial
+    • Perfil
+    • Estadísticas personales
+
+MedicoService
+Responsable de:
+    • Dashboard
+    • Gestión pacientes
+    • Alertas
+
+AdminService
+Responsable de:
+    • Altas
+    • Modificaciones
+    • Asignaciones
+
+9. Gestión de Configuración
+Variables almacenadas en:
+APP_NAME=MonitorPresion
+
+DEBUG=False
+
+SECRET_KEY=
+
+JWT_EXPIRE_MINUTES=60
+
+DB_HOST=
+
+DB_PORT=5432
+
+DB_NAME=
+
+DB_USER=
+
+DB_PASSWORD=
+
+10. Seguridad
+Autenticación
+JWT
+
+Contraseñas
+bcrypt
+
+Roles
+PACIENTE
+
+MEDICO
+
+ADMIN
+
+Regla
+Todas las rutas privadas requerirán JWT.
+
+11. Logging
+Nivel Inicial:
+INFO
+
+WARNING
+
+ERROR
+Registrar:
+    • Login exitoso.
+    • Login fallido.
+    • Alta pacientes.
+    • Alta médicos.
+    • Registro lecturas.
+    • Errores del sistema.
+
+12. Excepciones
+Middleware global:
+Validation Error
+
+Authentication Error
+
+Authorization Error
+
+Database Error
+
+Unhandled Error
+Todas las respuestas mantendrán formato uniforme.
+
+13. Estrategia de Base de Datos
+ORM:
+SQLAlchemy
+Migraciones:
+Alembic
+Motor:
+PostgreSQL
+
+14. Rendimiento
+Objetivo inicial:
+< 300 ms
+para el 95% de las consultas.
+
+15. Pruebas
+Unitarias
+Services.
+
+Integración
+API + PostgreSQL.
+
+Cobertura mínima MVP
+70%
+
+16. Dependencias Oficiales
+fastapi
+
+uvicorn
+
+sqlalchemy
+
+alembic
+
+psycopg2-binary
+
+python-jose
+
+passlib
+
+bcrypt
+
+pydantic
+
+python-dotenv
+
+17. Decisiones Arquitectónicas
+DA-006
+Utilizar Monolito Modular.
+Estado:
+APROBADA.
+
+DA-007
+Toda regla de negocio vivirá en Services.
+Estado:
+APROBADA.
+
+DA-008
+Todos los accesos a datos pasarán por Repository.
+Estado:
+APROBADA.
+
+DA-009
+JWT como mecanismo único de autenticación.
+Estado:
+APROBADA.
+
+18. Roadmap Backend
+Fase 1
+    • Auth
+    • Usuarios
+    • Pacientes
+Fase 2
+    • Lecturas
+    • Dashboard médico
+Fase 3
+    • Alertas
+Fase 4
+    • Estadísticas
+
+Resultado Esperado
+Un backend:
+    • Seguro.
+    • Escalable.
+    • Fácil de mantener.
+    • Fácil de desplegar.
+    • Comprensible para un único desarrollador.
+
+Estado del Documento
+APROBADO PARA DOC-302 Arquitectura Frontend
+
+Yo harÃ­a tres cambios importantes:
+1. Mantener Repository Pattern
+Muchos tutoriales FastAPI lo eliminan. Yo lo mantendrÃ­a porque en el futuro podremos cambiar PostgreSQL, agregar cachÃ© o pruebas sin tocar la lÃ³gica clÃ­nica.
+2. Toda la lÃ³gica en services
+Nunca en los endpoints.
+Incorrecto:
+Python
+@router.post("/lecturas")
+def crear_lectura():
+# Validaciones
+# Reglas clÃ­nicas
+# Guardado
+Correcto:
+Python
+@router.post("/lecturas")
+def crear_lectura():
+return lectura_service.crear()
+3. Un Ãºnico backend para paciente y mÃ©dico
+No hagas:
+Plain Text
+api-paciente
+api-medico
+ 
+Haz:
+Plain Text
+backend Ãºnico
+y controla el acceso mediante roles.
+Esta es la arquitectura que yo usarÃ­a si el objetivo fuera tener un sistema real en producciÃ³n para el consultorio de tu mÃ©dic
+
+# 13.1 Esquema General de Base de Datos
+## Modelo Entidad Relación (ERD)
+```text
+┌───────────────────┐
+│     USUARIOS      │
+├───────────────────┤
+│ id                │
+│ nombre            │
+│ apellidos         │
+│ email             │
+│ password_hash     │
+│ rol               │
+│ activo            │
+│ fecha_creacion    │
+└─────────┬─────────┘
+          │
+          │ 1:1
+          │
+ ┌────────┴───────┐
+ │                │
+ ▼                ▼
+PACIENTES      MEDICOS
+ ┌──────────┐    ┌──────────────┐
+ │ id       │    │ id           │
+ │ usuario  │    │ usuario      │
+ │ f_nac    │    │ especialidad │
+ │ sexo     │    │ cedula       │
+ │ telefono │    └──────┬───────┘
+ └────┬─────┘           │
+      │                 │ 1:1
+      │                 ▼
+      │       ┌────────────────────┐
+      │       │ CONFIG_ALERTAS     │
+      │       ├────────────────────┤
+      │       │ medico_id          │
+      │       │ sistolica_amarilla │
+      │       │ sistolica_roja     │
+      │       │ diastolica_amarilla│
+      │       │ diastolica_roja    │
+      │       └────────────────────┘
+      │
+      │ 1:N
+      ▼
+┌───────────────────┐
+│     LECTURAS      │
+├───────────────────┤
+│ id                │
+│ paciente_id       │
+│ fecha_hora        │
+│ sistolica         │
+│ diastolica        │
+│ pulso             │
+│ comentarios       │
+│ origen            │
+│ creado_en         │
+└───────────────────┘
+MEDICOS
+    │
+    │ N:M
+    ▼
+ASIGNACIONES
+    ▲
+    │
+PACIENTES
+```
+---
+## Relación entre tablas
+### usuarios
+Entidad principal del sistema.
+Contiene:
+- Credenciales
+- Roles
+- Información común
+---
+### pacientes
+Extiende la entidad usuario.
+Relación:
+```text
+usuarios 1 → 1 pacientes
+```
+---
+### medicos
+Extiende la entidad usuario.
+Relación:
+```text
+usuarios 1 → 1 medicos
+```
+---
+### lecturas
+Histórico clínico.
+Relación:
+```text
+pacientes 1 → N lecturas
+```
+---
+### configuracion_alertas
+Configuración individual de cada médico.
+Relación:
+```text
+medicos 1 → 1 configuracion_alertas
+```
+---
+### asignaciones
+Tabla intermedia.
+Permite:
+```text
+medicos N ↔ N pacientes
+```
+Ejemplo:
+Dr. García
+│
+├─ Juan Pérez
+├─ María López
+└─ Pedro Gómez
+Dr. Hernández
+│
+├─ María López
+└─ Ana Torres
+```
+---
+## Cardinalidades
+| Relación | Cardinalidad |
+|-----------|-------------|
+| usuario → paciente | 1:1 |
+| usuario → medico | 1:1 |
+| paciente → lectura | 1:N |
+| medico → alerta | 1:1 |
+| medico → paciente | N:M |
+---
+## Índices Críticos
+```text
+usuarios.email
+lecturas.paciente_id
+lecturas.fecha_hora
+asignaciones.medico_id
+asignaciones.paciente_id
+```
+---
+## Consultas Más Frecuentes
+### Dashboard Médico
+```sql
+SELECT *
+FROM lecturas
+WHERE paciente_id = ?
+ORDER BY fecha_hora DESC;
+```
+---
+### Última lectura por paciente
+```sql
+SELECT *
+FROM lecturas
+ORDER BY fecha_hora DESC
+LIMIT 1;
+```
+---
+### Pacientes con alerta roja
+Consulta lógica:
+- Obtener última lectura.
+- Comparar contra umbrales.
+- Clasificar estado.
+```
+### Propuesta de mejora arquitectónica
+Después de revisar todos los documentos, haría un pequeño cambio en el modelo:
+**Añadir tabla `audit_log` desde el MVP.**
+```text
+audit_log
+id
+usuario_id
+accion
+tabla
+registro_id
+fecha_hora
+ip
+```
+Motivo:
+- Es barata de implementar.
+- Ayuda mucho cuando un médico pregunta:
+  - "¿Quién modificó esto?"
+  - "¿Cuándo se creó este paciente?"
+  - "¿Por qué desapareció una lectura?"
+Para sistemas con datos clínicos, incluso pequeños, suele ser una inversión que se agradece muy pronto.
+Con esta adición, el modelo quedaría bastante sólido para pasar a la fase de implementación real del backend.
