@@ -1,5 +1,3 @@
-Crea DOC-102 Casos de Uso,
-
 DOC-102
 Casos de Uso
 Sistema de Monitorización de Presión Arterial
@@ -55,6 +53,7 @@ Flujo principal
     4. El sistema valida los datos. 
     5. El sistema registra fecha y hora. 
     6. El sistema almacena la lectura. 
+    7. El sistema muestra alerta si los valores no son normales
 Resultado
 Lectura disponible para el médico.
 Reglas
@@ -126,6 +125,7 @@ Flujo principal
         ◦ Datos generales 
         ◦ Últimas lecturas 
         ◦ Gráficas
+        
 Resultado
 Información clínica visible.
 
