@@ -168,13 +168,6 @@ Excluido:
     • Integración con hospitales 
     • Notificaciones avanzadas 
 
-Próximos documentos
-    1. DOC-202 Wireframes Paciente 
-    2. DOC-203 Wireframes Médico 
-    3. DOC-300 Arquitectura General 
-    4. DOC-400 Modelo Entidad-Relación 
-    5. DOC-500 Diseño de API 
-
 Regla de trabajo acordada
 Toda nueva propuesta deberá evaluarse respecto a:
     • Simplicidad para el paciente. 
