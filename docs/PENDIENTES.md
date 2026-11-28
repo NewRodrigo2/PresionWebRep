@@ -1,1 +1,1 @@
-
+- Agregar decisión 006, 007, 008 a MEMORIA-PROYECTO.md actualmente en Documentes de Google
