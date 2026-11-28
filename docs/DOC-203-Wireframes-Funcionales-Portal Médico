@@ -186,8 +186,8 @@ Definir los rangos clínicos que determinan los estados Verde, Amarillo y Rojo.
 ---
 ## Diseño
 Alcance:
-(•) Configuración general (aplica por defecto a mis pacientes)
-( ) Configuración personalizada por paciente: [ Seleccionar paciente ▼ ]
+Configuración general (al ingreso del paciente)
+Configuracion personalizada por el Médico en la primero consulta en el sistema
 ---
 Estado Verde (Controlado)
 Sistólica: [ 90 ] a [ 129 ]
