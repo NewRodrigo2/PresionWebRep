@@ -1,7 +1,7 @@
 # DOC-202
 # Wireframes Funcionales - Aplicación Paciente
 Versión: 1.0
-Estado: Aprobado
+Estado: Aprobado funcionalmente; el color depende de criterios clínicos validados.
 ---
 # Objetivo
 Definir las pantallas de la aplicación del paciente para el MVP.
@@ -31,30 +31,28 @@ Opciones disponibles:
 - Cerrar Sesión
 ---
 # P-001
-# Pantalla de Login
+# Acceso con Passkey
 Objetivo:
-Permitir acceso seguro al sistema.
+Permitir acceso del paciente sin contraseña mediante passkey WebAuthn.
 ---
 Elementos
 Logo
-Correo Electrónico
-[________________]
-Contraseña
-[________________]
-[ INICIAR SESIÓN ]
+Botón: CONTINUAR CON PASSKEY
+Enlace de activación recibido en consulta: CREAR ACCESO
+Ayuda: si perdió su acceso, solicite recuperación presencial con MEDICO o ADMIN.
 ---
 Botones
-- Iniciar Sesión
+- Continuar con Passkey
+- Cerrar Sesión (cuando ya existe una sesión)
 ---
 Validaciones
-- Correo obligatorio
-- Contraseña obligatoria
+- Verificar desafío WebAuthn, origen, RP ID, firma y uso único
 ---
 Acciones
 Éxito:
 → Pantalla Principal
 Error:
-→ Mensaje de credenciales incorrectas
+→ Mensaje genérico de acceso no validado, sin revelar si la cuenta existe
 ---
 # P-002
 # Pantalla Principal
@@ -166,6 +164,7 @@ Pulso:
 72
 Estado:
 VERDE
+El estado mostrado en la PWA será el devuelto por el backend. El responsable eligió cargar su protocolo inicial de presión al dar de alta al paciente. Para sistólica aislada, cuando la diastólica es <90 mmHg: sistólica exactamente 140 = amarillo y >140 = rojo (corte entero inicial 141; Decisión 033). El pulso <50 es rojo; un pulso ≥50 no cambia por sí solo el color de presión. Si presión o pulso es rojo, el estado general es rojo. El responsable médico validó el protocolo inicial (Decisión 032); la revisión con colegas será posterior. Si no existe configuración, mostrar SIN CLASIFICAR. Cada lectura conserva el estado calculado al registrarse aunque cambien después los umbrales.
 ---
 Acciones
 Volver
@@ -202,26 +201,12 @@ Médico Asignado
 Fecha Registro
 ---
 Acciones
-Cambiar Contraseña
 Cerrar Sesión
 ---
 # P-008
-# Cambio de Contraseña
+# Recuperación de Acceso
 Objetivo
-Permitir actualización segura.
----
-Campos
-Contraseña Actual
-Nueva Contraseña
-Confirmar Contraseña
----
-Acciones
-Guardar
-Cancelar
----
-Validaciones
-- Mínimo 8 caracteres
-- Coincidencia de contraseñas
+No aplica el cambio de contraseña. El acceso es con passkey WebAuthn; la recuperación se realiza mediante verificación presencial por MEDICO o ADMIN y una nueva activación auditada.
 ---
 # Guía Visual
 Tamaño mínimo de fuente:
@@ -244,14 +229,14 @@ Atención prioritaria
 ---
 # Pantallas MVP
 Incluidas
-✅ P-001 Login
+✅ P-001 Acceso con Passkey
 ✅ P-002 Registro de Lectura
 ✅ P-003 Confirmación
 ✅ P-004 Historial
 ✅ P-005 Detalle Lectura
 ✅ P-006 Gráficas
 ✅ P-007 Mi Cuenta
-✅ P-008 Cambio de Contraseña
+P-008 Recuperar acceso del Paciente: MEDICO o ADMIN verifica presencialmente la identidad, genera activación temporal de passkey y se revocan credenciales anteriores después de completar la nueva inscripción.
 ---
 # Fuera del MVP
 ❌ Chat médico-paciente

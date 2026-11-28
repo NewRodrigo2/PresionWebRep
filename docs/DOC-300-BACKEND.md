@@ -36,29 +36,20 @@ La arquitectura debe permitir:
 ---
 # Arquitectura de Alto Nivel
 ```text
-┌─────────────────┐
-│   PACIENTE      │
-│     PWA         │
-└────────┬────────┘
-         │ HTTPS
-         ▼
-┌─────────────────┐
-│    FASTAPI      │
-│  Backend REST   │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│   PostgreSQL    │
-│ Base de Datos   │
-└─────────────────┘
-         ▲
-         │ HTTPS
-         │
-┌────────┴────────┐
-│     MÉDICO      │
-│   Portal Web    │
-└─────────────────┘
+┌────────────────────┐       ┌────────────────────┐
+│ PWA del paciente   │       │ Portal médico      │
+└─────────┬──────────┘       └──────────┬─────────┘
+          │ HTTPS / REST                │ HTTPS / REST
+          └──────────────┬──────────────┘
+                         ▼
+                ┌──────────────────┐
+                │ Backend FastAPI  │
+                └────────┬─────────┘
+                         │ SQL
+                         ▼
+                ┌──────────────────┐
+                │   PostgreSQL     │
+                └──────────────────┘
 ```
 ---
 # Componentes del Sistema
@@ -98,20 +89,18 @@ Responsabilidades:
 ---
 # Diagrama de Comunicación Actualizado
 ```text
-┌─────────────────┐
-│    PACIENTE                         │
-│      PWA                                  │
-└────────┬────────┘
-         │ HTTPS (REST)
-         ▼
-┌─────────────────┐
-│     FASTAPI                           │◄────────┐
-│  Backend REST                     │         │ HTTPS (REST)
-└────────┬────────┘         │
-         │                            ┌───────┴────────┐
-         │ SQL                    │     MÉDICO     │
-         ▼                           │   Portal Web   │
-┌─────────────────┐  └────────────────┘
-│   PostgreSQL    │
-│  Base de Datos  │
-└─────────────────┘
+┌────────────────────┐       ┌────────────────────┐
+│ PWA del paciente   │       │ Portal médico      │
+└─────────┬──────────┘       └──────────┬─────────┘
+          │ HTTPS (REST)                │ HTTPS (REST)
+          └──────────────┬──────────────┘
+                         ▼
+                ┌──────────────────┐
+                │ Backend FastAPI  │
+                └────────┬─────────┘
+                         │ SQL
+                         ▼
+                ┌──────────────────┐
+                │   PostgreSQL     │
+                └──────────────────┘
+```

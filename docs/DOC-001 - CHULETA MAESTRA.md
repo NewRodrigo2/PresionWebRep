@@ -114,7 +114,7 @@ Administrador
 Puede:
     • Crear médicos. 
     • Crear pacientes. 
-    • Gestionar asignaciones. 
+    • Dar de alta médicos y pacientes; el paciente elige al médico principal con token.
 
 Decisiones claves:
 - Captura manual.
@@ -145,7 +145,7 @@ Tablas principales:
     • medicos 
     • asignaciones 
     • lecturas 
-    • configuracion_alertas 
+    • configuracion_alertas (configuración de presión compartida por paciente; la modifica el médico principal elegido por el paciente mediante token; todos los médicos activos pueden consultar cifras).
 
 Decisiones importantes tomadas
 ✅ Se registrarán los datos manualmente.

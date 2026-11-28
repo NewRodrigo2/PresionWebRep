@@ -21,6 +21,8 @@ Será responsable de:
     • Exposición de API REST.
 Toda la lógica clínica deberá vivir en el backend.
 
+Las lecturas guardadas son inmutables: no se implementarán operaciones de actualización ni borrado para ningún rol. Si el paciente detecta un error, registrará una nueva lectura; el registro anterior permanecerá disponible en el historial.
+
 3. Arquitectura Seleccionada
 Arquitectura Monolítica Modular.
 ┌────────────────────────────┐
@@ -147,8 +149,9 @@ obtener_lecturas_paciente()
 
 auth/
 Responsable de:
-    • JWT
-    • Contraseñas
+    • JWT y autenticación WebAuthn/passkey para PACIENTE
+    • Contraseñas para MEDICO y ADMIN
+    • Desafíos de autenticación y activación de un solo uso, con vencimiento
     • Roles
 
 core/
@@ -202,10 +205,13 @@ PostgreSQL
 8. Servicios del Sistema
 AuthService
 Responsable de:
-    • Login
+    • Login por contraseña para MEDICO y ADMIN
+    • Inicio y verificación de passkeys WebAuthn para PACIENTE
+    • Activación y recuperación de credenciales de paciente
     • JWT
-    • Cambio contraseña
-    • Recuperación contraseña
+    • Cambio/recuperación de contraseña para MEDICO y ADMIN
+
+La selección del médico principal es un caso de uso separado de autenticación: MEDICO autenticado registra el token que el paciente presenta mediante POST /api/v1/medico/me/selecciones-medico-principal. El backend valida el token y cambia la relación en una transacción; audita el resultado sin guardar el secreto.
 
 LecturaService
 Responsable de:
@@ -278,10 +284,21 @@ ERROR
 Registrar:
     • Login exitoso.
     • Login fallido.
+    • Autenticación reforzada y denegaciones de permisos.
     • Alta pacientes.
     • Alta médicos.
-    • Registro lecturas.
+    • Cambio de estado de cuentas ADMIN y pacientes.
+    • Cambio del médico principal.
+    • Creación/modificación de umbrales, sin copiar sus valores.
+    • Creación de lecturas y acceso del médico al detalle, historial o gráficas; registrar IDs, no cifras clínicas.
+    • Solicitud, reactivación, revocación y fallos de tokens.
     • Errores del sistema.
+
+Retención inicial:
+    • Eventos del ciclo de vida del token: 5 años desde su creación.
+    • Registros generales de seguridad: 12 meses desde su creación.
+    • Auditoría de accesos y acciones sobre datos de salud de esta plataforma externa: plazo y obligaciones de conservación a confirmar con revisión legal/privacidad antes de producción. PresionWeb es externa al expediente clínico del médico, que permanece en su propio sistema.
+    • Aplicar minimización, archivo protegido y supresión/bloqueo conforme a las finalidades y obligaciones legales pertinentes.
 
 12. Excepciones
 Middleware global:
@@ -415,6 +432,8 @@ y controla el acceso mediante roles.
 Esta es la arquitectura que yo usarÃ­a si el objetivo fuera tener un sistema real en producciÃ³n para el consultorio de tu mÃ©dic
 
 # 13.1 Esquema General de Base de Datos
+
+Nota de actualización: el diagrama ERD que sigue conserva una representación anterior de `configuracion_alertas`. Para el MVP prevalece el modelo actualizado de DOC-400: una configuración de presión compartida por paciente, modificable solo por su médico principal vigente, elegido por el paciente con token. ADMIN da de alta cuentas. Todos los médicos activos dados de alta pueden consultar las cifras.
 ## Modelo Entidad Relación (ERD)
 ```text
 ┌───────────────────┐
@@ -507,10 +526,10 @@ pacientes 1 → N lecturas
 ```
 ---
 ### configuracion_alertas
-Configuración individual de cada médico.
+La configuración de presión y el umbral de pulso son compartidos por paciente; se propone precargar al alta el protocolo inicial elegido por el responsable. En el primer ingreso, MEDICO o ADMIN verifica la identidad en consulta e inicia una activación passkey de un solo uso, válida 10 minutos. El paciente crea su passkey, captura sus datos generales y registra la primera lectura; después ADMIN genera el token reutilizable de selección, sin crear contraseña. La passkey es independiente del token. MEDICO autenticado registra la selección/cambio del principal mediante POST /api/v1/medico/me/selecciones-medico-principal; ADMIN no puede designarlo. Si el token se revoca, el paciente solicita su reactivación desde la app autenticada y ADMIN activa el mismo token por 12 meses. Solo el médico principal puede modificar la presión y el umbral de pulso. Todos los médicos activos dados de alta pueden consultar cifras/configuración. El protocolo inicial está validado por el responsable médico (Decisión 032); la regla vigente para sistólica aislada consta en la Decisión 033.
 Relación:
 ```text
-medicos 1 → 1 configuracion_alertas
+pacientes 1 → 0..1 configuracion_alertas
 ```
 ---
 ### asignaciones

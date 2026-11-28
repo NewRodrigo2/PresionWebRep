@@ -1,7 +1,7 @@
 # DOC-203
 # Wireframes Funcionales - Portal Médico
 Versión: 1.0
-Estado: Aprobado
+Estado: Aprobado funcionalmente; umbrales sujetos a validación clínica.
 ---
 # Objetivo
 Definir las pantallas del Portal Médico para el MVP.
@@ -66,17 +66,29 @@ Proporcionar una visión rápida del estado de todos los pacientes.
 ---
 ## Diseño
 Resumen General
-Pacientes Totales: [ 120 ]
-Pacientes Verdes: [ 90 ]
-Pacientes Amarillos: [ 20 ]
-Pacientes Rojos: [ 10 ]
+Pacientes Totales:
+[ 120 ]
+Pacientes Verdes:
+[ 90 ]
+Pacientes Amarillos:
+[ 20 ]
+Pacientes Rojos:
+[ 10 ]
+Pacientes Sin Clasificar:
+[ 0 ]
 ---
 Pacientes con Alertas
-🔴 Pedro Gómez, 180 / 110, Hace 30 minutos
+🔴 Pedro Gómez
+180 / 110
+Hace 30 minutos
 ---
-🔴 María López, 190 / 120, Hace 1 hora
+🔴 María López
+190 / 120
+Hace 1 hora
 ---
-🟡 José Ramírez. 150 / 95, Hace 3 horas
+🟡 José Ramírez
+150 / 95
+Hace 3 horas
 ---
 ## Acciones
 Ver Paciente
@@ -86,7 +98,7 @@ Ir a Pacientes
 # M-003
 # Listado de Pacientes
 ## Objetivo
-Consultar todos los pacientes asignados.
+Consultar las cifras de todos los pacientes dados de alta por ADMIN.
 ---
 ## Diseño
 Buscar Paciente
@@ -95,7 +107,7 @@ Buscar Paciente
 | Nombre | Última Lectura | Estado | Última Actualización |
 |----------|----------|----------|----------|
 | Juan Pérez | 125/80 | Verde | Hoy |
-| José López | 150/95 | Amarillo | Hoy |
+| José Ramírez | 150/95 | Amarillo | Hoy |
 | Pedro Gómez | 180/110 | Rojo | Hoy |
 ---
 ## Filtros
@@ -103,7 +115,7 @@ Todos
 Verdes
 Amarillos
 Rojos
-Sin Lecturas Recientes en las ultimas 72 horas
+Sin Lecturas Recientes en las últimas 72 horas
 ---
 ## Acciones
 Ver Detalle
@@ -114,22 +126,35 @@ Ver Detalle
 Consultar la evolución clínica completa.
 ---
 ## Diseño
-Nombre: Juan Pérez
-Edad: 62 años
-Teléfono: 341-XXX-XXXX
-Fecha Registro: 01/10/2026
+Nombre:
+Juan Pérez
+Edad:
+62 años
+Teléfono:
+341-XXX-XXXX
+Fecha Registro:
+01/10/2026
 ---
-Última Lectura: 128 / 82
-Pulso: 72
-Fecha: 25/11/2026
-Estado: VERDE
+Última Lectura
+128 / 82
+Pulso:
+72
+Fecha:
+25/11/2026
+Estado:
+VERDE
 ---
 ## Acciones
 Ver Historial
 Ver Gráficas
 Configurar Alertas
 —
-
+# M-005
+# Historial de Lecturas
+## Objetivo
+Consultar las mediciones registradas por el paciente y filtrar el período mostrado.
+---
+## Diseño
 | 24/11/2026 | 08:00 | 124 | 80 | 70 |
 | 23/11/2026 | 08:30 | 130 | 84 | 74 |
 ---
@@ -164,6 +189,7 @@ Volver al Detalle
 # Centro de Alertas
 ## Objetivo
 Listar únicamente a los pacientes en estado Amarillo o Rojo para atención prioritaria.
+Las alertas se muestran como prioridad visual únicamente dentro del portal médico; no se envían mensajes al paciente ni notificaciones externas.
 ---
 ## Diseño
 Filtro:
@@ -186,9 +212,11 @@ Definir los rangos clínicos que determinan los estados Verde, Amarillo y Rojo.
 ---
 ## Diseño
 Alcance:
-Configuración general (al ingreso del paciente)
-Configuracion personalizada por el Médico en la primero consulta en el sistema
+(•) Configuración compartida del paciente seleccionado: [ Seleccionar paciente ▼ ]
+Solo el médico principal vigente, elegido por el paciente mediante su token reutilizable, puede modificarla. Todos los médicos activos pueden consultar las cifras; los demás también pueden consultar la configuración. En consulta, el médico autenticado registra el token por POST /api/v1/medico/me/selecciones-medico-principal; el sistema valida vigencia/estado y cambia atómicamente la relación. ADMIN no establece al principal.
+Para pacientes nuevos se propone precargar el protocolo inicial de presión elegido por el responsable. Si falta configuración (por ejemplo, en un registro legado), mostrar el formulario sin valores y el estado “Sin configurar”. En sistólica aislada (diastólica <90 mmHg): sistólica exactamente 140 = amarillo y >140 = rojo (corte entero inicial 141; Decisión 033). Para pulso, <50 = rojo; el umbral es compartido por paciente y solo el médico principal puede modificarlo. No se definieron otros colores de pulso. Si presión o pulso es rojo, el estado general es rojo; pulso ≥50 no cambia por sí solo el color de presión. El protocolo inicial cuenta con validación del responsable médico (Decisión 032); la revisión con colegas será posterior.
 ---
+Los siguientes valores son ejemplos visuales del wireframe, no valores predeterminados. Los valores iniciales aprobados son los documentados en DOC-400 y DOC-500; el protocolo fue validado por el responsable médico (Decisión 032) y la excepción de sistólica aislada se rige por la Decisión 033.
 Estado Verde (Controlado)
 Sistólica: [ 90 ] a [ 129 ]
 Diastólica: [ 60 ] a [ 84 ]
@@ -204,15 +232,14 @@ Sistólica: ≥ [ 180 ] (o ≤ 80)
 Diastólica: ≥ [ 110 ] (o ≤ 50)
 Pulso: ≥ [ 120 ] (o ≤ 45)
 ---
-[ GUARDAR UMBRALES ]   [ RESTAURAR VALORES POR DEFECTO ]
+[ GUARDAR UMBRALES ]
 ---
 ## Validaciones
-- Los rangos no deben traslaparse de forma inconsistente
-- Valores numéricos positivos dentro de límites fisiológicos
+- Reglas de validación y límites se definirán después de la aprobación del protocolo clínico.
+- No cargar ni restaurar valores predeterminados.
 ---
 ## Acciones
 Guardar configuración
-Restaurar valores por defecto
 ---
 # M-009
 # Mi Perfil
@@ -220,10 +247,14 @@ Restaurar valores por defecto
 Consultar información de la cuenta del médico y acceder al cambio de contraseña.
 ---
 ## Diseño
-Nombre: Dr. Carlos Mendoza
-Especialidad: Medicina Interna
-Correo: c.mendoza@ejemplo.com
-Pacientes Asignados: 120
+Nombre:
+Dr. Carlos Mendoza
+Especialidad:
+Medicina Interna
+Correo:
+c.mendoza@ejemplo.com
+Pacientes Asignados:
+120
 ---
 [ CAMBIAR CONTRASEÑA ]
 [ CERRAR SESIÓN ]

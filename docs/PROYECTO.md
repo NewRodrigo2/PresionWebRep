@@ -93,7 +93,7 @@ Migraciones
 # 05 – API
 
 ### DOC-500
-Normas de API
+Diseño de API REST
 
 ### DOC-501
 Autenticación
@@ -203,11 +203,28 @@ Respaldo y Recuperación
 ### DOC-1004
 Monitoreo y Mantenimiento
 -------------------------------------------------------------------------------------
-# DOCUMENTOS YA EXISTENTES
-✅ DOC-001 - Chuleta Maestra del Proyecto
-✅ DOC-100 - Documento de Requisitos del Producto (PRD)
-✅ DOC-101 - Historias de Usuario
-✅ Modelo de Datos Inicial (se incorporará a DOC-400 y DOC-401)
+# DOCUMENTOS Y ARCHIVOS ACTUALES
+
+Los títulos siguientes describen el contenido. Algunos nombres de archivo no coinciden con el título DOC; se conservan para no romper referencias existentes.
+
+| Documento | Archivo actual | Estado indicado en el archivo |
+|---|---|---|
+| DOC-001 - Chuleta Maestra | `DOC-001 - CHULETA MAESTRA.md` | Fase de análisis y diseño |
+| DOC-100 - Requisitos del Producto | `DOC-100-REQUISITOS.md` | Sin estado indicado |
+| DOC-101 - Historias de Usuario | `DOC-101-HISTORIA-USUARIOS.md` | Sin estado indicado |
+| DOC-102 - Casos de Uso | `DOC-102-CASOS-DE-USO.md` | Aprobado |
+| DOC-202 - Wireframes de Paciente | `DOC-202-ARQUITECTURA.md` | Aprobado |
+| DOC-203 - Wireframes de Médico | `DOC-203-Wireframes-Funcionales-Portal Médico` | Aprobado funcionalmente; umbrales por validar clínicamente |
+| DOC-300 - Arquitectura General | `DOC-300-BACKEND.md` | Aprobado |
+| DOC-301 - Arquitectura Backend | `DOC-301-BackendFastAPI` | Aprobado |
+| DOC-302 - Arquitectura Frontend | `DOC-302-FrontEnd` | Aprobado por el responsable del proyecto |
+| DOC-400 - Modelo de Datos | `DOC-400-ModeloDeDatos.md` | Aprobado; protocolo inicial validado por el responsable médico |
+| DOC-500 - Diseño de API REST | `DOC-500-BASE-DATOS.md` | Aprobado por el responsable del proyecto |
+| Memorándum técnico | `MEMORANDUM.md` | Sin estado indicado |
+| Memoria del proyecto | `MEMORIA-PROYECTO.md` | Fuente histórica de decisiones |
+| Roadmap | `ROADMAP.md` | Propuesta de fases; pendiente de aprobación |
+
+Antes de crear un documento adicional, comprueba si el tema ya está cubierto en alguno de estos archivos y actualiza el inventario cuando cambie.
 -------------------------------------------------------------------------------------
 # ORDEN RECOMENDADO DE CREACIÓN
 1. DOC-102 Casos de Uso

@@ -1,7 +1,7 @@
 DOC-302 — Arquitectura Frontend (PWA Paciente y Portal Médico)
 Versión: 1.0
 
-Estado: Borrador para revisión
+Estado: Aprobado por el responsable del proyecto.
 
 Proyecto: Monitor de Presión Arterial para Seguimiento Médico
 
@@ -11,9 +11,22 @@ Base documental: DOC-202, DOC-203, DOC-300, DOC-301 y DOC-500
 Definir la arquitectura de interfaz y consumo de API para las dos experiencias web del sistema sobre el backend único en FastAPI (/api/v1 sobre HTTPS):
     • Separación clara de experiencias: Aunque ambas interfaces consumen la misma API REST y usan autenticación JWT, se diseñan con prioridades distintas:
         ◦ PWA del Paciente (DOC-202): Simplicidad extrema, registro en menos de 15 segundos, accesibilidad para adultos mayores (fuente mínima de 18 px, botones de al menos 56 px, alto contraste, pocas acciones por pantalla) e instalable desde el navegador.
-        ◦ Portal Médico (DOC-203): Triaje clínico en menos de 60 segundos desde PC, laptop o tablet en navegador web, con dashboard multipaciente, semáforo (VERDE, AMARILLO, ROJO), filtros, historial, gráficas y configuración de umbrales.
+        ◦ Portal Médico (DOC-203): Seguimiento multipaciente desde PC, laptop o tablet en navegador web, con dashboard, filtros, historial, gráficas y configuración compartida de umbrales por paciente. El semáforo solo se muestra cuando el paciente tiene umbrales configurados y validados.
     • Lógica clínica centralizada en el backend: El frontend no calcula ni reimplementa reglas de alerta ni fórmulas de prioridad; muestra el estado (VERDE, AMARILLO, ROJO) y los datos devueltos por FastAPI, realizando únicamente validaciones básicas de formato/rango para dar respuesta inmediata al usuario.
     • Mantenibilidad por un desarrollador independiente: Componentes modulares, cliente HTTP centralizado con manejo de token JWT y errores uniformes, sin dependencias pesadas ni flujos fuera del MVP (sin chat, videollamadas, Bluetooth, IA, notificaciones push ni PDFs).
+
+1.1 Stack frontend aprobado
+
+    • React con TypeScript para la PWA del paciente y el portal médico.
+    • React Router v7 en Framework Mode, configurado en SPA Mode (`ssr: false`); utiliza Vite para el desarrollo y la compilación, sin servidor de renderizado. React Router añade rutas tipadas y división de código.
+    • npm workspaces para mantener las dos aplicaciones independientes y compartir un paquete pequeño de cliente API/tipos y estilos base.
+    • `vite-plugin-pwa` únicamente en `pwa-paciente`, para generar el manifiesto y el service worker.
+    • CSS Modules para estilos por componente. No incorporar al inicio una librería visual ni un gestor global de estado; usar componentes semánticos accesibles, estado local y capacidades de rutas de React Router.
+    • Fijar versiones estables y compatibles entre React Router, Vite y `vite-plugin-pwa` al iniciar la implementación.
+    • El service worker puede precargar recursos estáticos de la interfaz; no almacenará respuestas API, lecturas, perfiles, credenciales o tokens. No se habilita captura offline ni sincronización diferida.
+
+Referencias técnicas oficiales: [React: crear una app desde cero](https://react.dev/learn/build-a-react-app-from-scratch), [React Router: SPA Mode](https://reactrouter.com/how-to/spa), [Vite PWA: guía](https://vite-pwa-org.netlify.app/guide/).
+
 2. Arquitectura General de Clientes
 Plaintext
 ┌────────────────────────────────────┐
@@ -43,51 +56,57 @@ Plaintext
         ◦ Botones principales de alto mínimo 56 px, espaciado amplio y alto contraste.
         ◦ Campos numéricos con inputmode="numeric" para abrir el teclado numérico directo en Sistólica (80-300), Diastólica (40-200) y Pulso (30-250).
 3.2 Estructura de Vistas y Flujo (P-001 a P-008)
-    • P-001 Login: Formulario de correo y contraseña conectado a POST /api/v1/auth/login.
-    • P-002 Pantalla Principal (Registro Rápido): Enfoque directo en Sistólica, Diastólica y Pulso y botón GUARDAR LECTURA (POST /api/v1/lecturas), con navegación discreta a Inicio, Historial, Gráficas, Mi Cuenta y Cerrar Sesión.
-    • P-003 Confirmación: Muestra confirmación visual inmediata, última lectura guardada (Sistólica / Diastólica y Pulso) y botones grandes para NUEVA LECTURA o VER HISTORIAL.
-    • P-004 Historial: Listado cronológico con filtros Últimos 7 días, Últimos 30 días, Últimos 90 días y Todo (GET /api/v1/lecturas/me?dias=...).
-    • P-005 Detalle de Lectura: Muestra fecha, hora, sistólica, diastólica, pulso y Estado (VERDE, AMARILLO, ROJO) desde GET /api/v1/lecturas/me/{lectura_id}.
+    • Primer ingreso/alta: El médico y el paciente acuerdan en consulta utilizar la plataforma. Si ambos aceptan, MEDICO o ADMIN verifica presencialmente la identidad e inicia una activación de alta con enlace/QR de un solo uso, válido 10 minutos. El paciente crea su passkey, captura sus datos generales y registra la primera lectura en esa consulta. ADMIN genera después el token reutilizable para selección de médico; sus 12 meses empiezan al generarlo. El alta activa de seguimiento queda completa con la primera lectura.
+    • P-001 Acceso: En el primer ingreso, el paciente completa la activación de alta y crea su passkey (WebAuthn), validada localmente con el mecanismo del dispositivo, como huella, rostro o PIN. La PWA envía la prueba criptográfica al backend; el paciente captura sus datos generales y obtiene una sesión. MEDICO y ADMIN conservan POST /api/v1/auth/login con correo/contraseña. La API no recibe ni almacena huella, rostro ni clave privada.
+    • P-002 Pantalla Principal (Registro Rápido): Enfoque directo en Sistólica, Diastólica y Pulso y botón GUARDAR LECTURA (POST /api/v1/lecturas), con navegación discreta a Inicio, Historial, Gráficas, Mi Cuenta y Cerrar Sesión. El servidor asigna fecha_hora y la base creado_en en UTC; la PWA envía solo la zona local IANA configurada en el dispositivo para presentar la hora donde se registró. El paciente no introduce ni modifica una hora.
+    • P-003 Confirmación: Muestra confirmación visual inmediata, última lectura guardada (Sistólica / Diastólica y Pulso) y botones grandes para NUEVA LECTURA o VER HISTORIAL. Si hubo un error, el paciente registra otra lectura.
+    • P-004 Historial: Listado cronológico con filtros Últimos 7 días, Últimos 30 días, Últimos 90 días y Todo (GET /api/v1/lecturas/me?dias=...). Las lecturas históricas son inmutables; no se ofrece editar ni eliminar.
+    • P-005 Detalle de Lectura: Muestra fecha, hora, sistólica, diastólica, pulso y el estado devuelto por el backend (VERDE, AMARILLO, ROJO o SIN CLASIFICAR) desde GET /api/v1/lecturas/me/{lectura_id}. Los estados de color solo se activan cuando hay umbrales configurados y validados. No se ofrecen acciones de edición o borrado.
     • P-006 Gráficas: Visualización simple de evolución de sistólica, diastólica y pulso por período (7d, 30d, 90d, all) vía GET /api/v1/lecturas/me/graficas.
-    • P-007 Mi Cuenta y P-008 Cambio de Contraseña: Consulta de datos básicos (GET /api/v1/auth/me) y cambio de clave (POST /api/v1/auth/change-password, mínimo 8 caracteres y confirmación).
+    • P-007 Mi Cuenta: Consulta datos básicos (GET /api/v1/auth/me). La passkey permite acceder a la cuenta; no es el token de selección del médico principal.
+    • P-008 Recuperar acceso: Si el paciente pierde sus passkeys, solicita recuperación presencial. MEDICO o ADMIN verifica su identidad y emite una activación temporal; al completar el alta de una nueva passkey se revocan las credenciales anteriores. El backend audita la recuperación.
 4. Portal Médico Web Responsive (DOC-203)
 4.1 Diseño Responsive y Triaje Rápido
     • Adaptación por dispositivo: Layout fluido para escritorio (PC/laptop) y tablet con navegación persistente (Dashboard, Pacientes, Alertas, Configuración, Mi Perfil, Cerrar Sesión).
     • Lectura en menos de 60 segundos: Tarjetas de resumen (Pacientes Totales, Verdes, Amarillos, Rojos) y listados prioritarios donde los estados ROJO y AMARILLO destacan visualmente con etiquetas claras y acceso directo a la ficha del paciente.
 4.2 Estructura de Vistas y Flujo (M-001 a M-010)
     • M-001 Login Médico: Acceso vía POST /api/v1/auth/login verificando rol MEDICO.
-    • M-002 Dashboard Principal: Conteos generales y lista de pacientes con alertas (GET /api/v1/medico/dashboard).
-    • M-003 Listado de Pacientes: Búsqueda por nombre y filtros (Todos, Verdes, Amarillos, Rojos, Sin Lecturas Recientes) sobre GET /api/v1/medico/pacientes.
-    • M-004 Detalle de Paciente: Ficha general, última lectura y estado actual (GET /api/v1/medico/pacientes/{paciente_id}), con enlaces a historial, gráficas y configuración.
-    • M-005 Historial de Lecturas: Tabla de mediciones filtrable por ventana temporal (GET /api/v1/medico/pacientes/{paciente_id}/lecturas).
+    • M-002 Dashboard Principal: Conteos generales, incluido SIN CLASIFICAR, y lista de pacientes con alertas visuales (GET /api/v1/medico/dashboard). Los pacientes sin umbrales se muestran como SIN CLASIFICAR y no generan alerta.
+    • M-003 Listado de Pacientes: Búsqueda por nombre y filtros (Todos, Verdes, Amarillos, Rojos, SIN CLASIFICAR y Sin Lecturas Recientes, con un período inicial de 72 horas) sobre GET /api/v1/medico/pacientes. El médico puede ver el nombre junto con las cifras de cualquier paciente dado de alta; no accede por esta autorización a otros datos de su ficha (Decisión 034). El alta activa incluye la primera lectura registrada en consulta; no se contempla como estado normal un paciente activo sin ninguna lectura.
+    • M-004 Detalle de Paciente: Nombre, cifras disponibles, última lectura y estado actual (GET /api/v1/medico/pacientes/{paciente_id}), con enlaces a historial, gráficas y configuración. No expone otros datos de la ficha por la autorización universal de cifras (Decisión 034).
+    • M-005 Historial de Lecturas: Tabla de mediciones filtrable por ventana temporal (GET /api/v1/medico/pacientes/{paciente_id}/lecturas). El médico solo consulta; no puede editar ni borrar lecturas.
     • M-006 Gráficas del Paciente: Series de sistólica, diastólica y pulso con líneas de referencia de umbrales (GET /api/v1/medico/pacientes/{paciente_id}/graficas).
     • M-007 Centro de Alertas: Vista filtrable por gravedad (Todas, Solo Rojas, Solo Amarillas) vía GET /api/v1/medico/alertas.
-    • M-008 Configuración de Umbrales: Formulario para consultar y actualizar umbrales (GET y PUT /api/v1/medico/umbrales) con validación de rangos y botón para restaurar valores por defecto.
+    • M-008 Configuración de Umbrales: Consulta cifras/configuración de cualquier paciente dado de alta mediante GET /api/v1/medico/pacientes/{paciente_id}/umbrales. Si aún no existen, la API devuelve configurada=false y umbrales=null. La actualización se realiza con PUT en la misma ruta y solo la puede efectuar el médico principal vigente. El paciente designa o cambia al principal entregándole su token reutilizable al médico; el médico autenticado lo registra mediante POST /api/v1/medico/me/selecciones-medico-principal. ADMIN no designa al principal. El protocolo inicial cuenta con validación del responsable médico (Decisión 032); la regla de sistólica aislada está precisada en la Decisión 033.
     • M-009 Mi Perfil y M-010 Cambio de Contraseña: Datos del médico (GET /api/v1/auth/me) y actualización segura de contraseña (POST /api/v1/auth/change-password).
-5. Organización Sugerida de Carpetas y Capa de Cliente HTTP
+5. Portal Administrativo
+    • A-001 Gestión de Tokens: ADMIN consulta solicitudes con GET /api/v1/admin/solicitudes-token?estado=pendiente y activa el mismo token con POST /api/v1/admin/solicitudes-token/{solicitud_id}/reactivar. La acción requiere autenticación reforzada reciente y reinicia la vigencia por 12 meses. La pantalla muestra datos mínimos de identificación del paciente, fechas y estado, nunca el secreto del token. La app muestra “Token nuevo disponible”. La auditoría de ciclo de vida del token se conserva cinco años y los registros generales de seguridad doce meses; los plazos aplicables a datos de salud y registros de acceso de esta plataforma externa requieren revisión de privacidad/legal antes de producción.
+
+6. Organización de Carpetas y Capa Compartida
 Plaintext
 frontend/
+├── package.json             # npm workspaces
+├── shared/
+│   └── api-client/           # cliente HTTP y tipos compartidos
 ├── pwa-paciente/
 │   ├── public/
 │   │   ├── manifest.webmanifest
-│   │   └── sw.js
+│   │   └── iconos/
 │   └── src/
-│       ├── api/
 │       ├── components/
 │       ├── pages/        # P-001 a P-008
 │       ├── styles/
-│       └── main.tsx      # o main.js
+│       └── root.tsx      # React Router Framework Mode
 └── portal-medico/
     └── src/
-        ├── api/
         ├── components/
         ├── pages/        # M-001 a M-010
         ├── styles/
-        └── main.tsx      # o main.js
-    • Cliente HTTP (src/api/): Centraliza baseURL (/api/v1), adjunta el encabezado Authorization: Bearer <token>, interpreta el formato uniforme { "error": { "code", "message", "details" } } y redirige al login ante respuestas 401 Unauthorized.
+        └── root.tsx      # React Router Framework Mode
+    • Cliente HTTP compartido (`shared/api-client`): Centraliza baseURL (/api/v1), adjunta el encabezado Authorization: Bearer <token>, interpreta el formato uniforme { "error": { "code", "message", "details" } } y permite que cada app gestione la respuesta 401 según su ruta de acceso.
     • Gestión de sesión: Almacena el token y rol de forma consistente y limpia el estado al cerrar sesión (Cerrar Sesión) o expirar el JWT.
 6. Alcance Fuera del MVP en Frontend
     • Chat médico-paciente o mensajería interna.
     • Notificaciones Push o alertas sonoras/SMS complejas.
-    • Videollamadas o integración con dispositivos Bluetooth / expedientes clínicos.
+    • Videollamadas o integración con dispositivos Bluetooth / expedientes clínicos. PresionWeb es una herramienta externa de consulta y extensión del equipo físico de medición; no es el expediente clínico del médico, quien conserva su propio sistema de registro.
     • Exportación automática de PDFs desde el frontend.
