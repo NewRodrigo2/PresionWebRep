@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PresionWeb — Registro del Paciente</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="manifest" href="./manifest.json" />
+    <meta name="theme-color" content="#0f4c81" />
+  </head>
+  <body>
+    <main class="contenedor">
+      <header class="encabezado">
+        <h1>PresionWeb</h1>
+        <p class="subtitulo">Registra tu toma de presión arterial</p>
+      </header>
+
+      <section class="tarjeta">
+        <form id="form-lectura" class="formulario">
+          <div class="campo">
+            <label for="sistolica">Presión sistólica (alta, mmHg)</label>
+            <input
+              type="number"
+              id="sistolica"
+              name="sistolica"
+              inputmode="numeric"
+              min="50"
+              max="350"
+              placeholder="Ej. 120"
+              required
+            />
+          </div>
+
+          <div class="campo">
+            <label for="diastolica">Presión diastólica (baja, mmHg)</label>
+            <input
+              type="number"
+              id="diastolica"
+              name="diastolica"
+              inputmode="numeric"
+              min="30"
+              max="250"
+              placeholder="Ej. 80"
+              required
+            />
+          </div>
+
+          <div class="campo">
+            <label for="pulso">Pulso (latidos por minuto)</label>
+            <input
+              type="number"
+              id="pulso"
+              name="pulso"
+              inputmode="numeric"
+              min="25"
+              max="300"
+              placeholder="Ej. 72"
+              required
+            />
+          </div>
+
+          <div class="campo">
+            <label for="notas">Notas (opcional)</label>
+            <input
+              type="text"
+              id="notas"
+              name="notas"
+              maxlength="300"
+              placeholder="Ej. Después de descansar 5 minutos"
+            />
+          </div>
+
+          <button type="submit" class="boton-principal">
+            Guardar lectura
+          </button>
+        </form>
+      </section>
+
+      <section id="resultado" class="tarjeta resultado oculto" aria-live="polite">
+        <h2 id="resultado-titulo">Lectura registrada</h2>
+        <p id="resultado-detalle"></p>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "PresionWeb — Paciente",
+  "short_name": "PresionWeb",
+  "description": "Registro rápido de presión arterial y pulso para pacientes.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#0f4c81",
+  "lang": "es"
+}
