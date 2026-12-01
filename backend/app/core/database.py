@@ -14,6 +14,7 @@ engine = create_engine(
     settings.database_url,
     pool_pre_ping=True,
     echo=settings.debug,
+    connect_args={"client_encoding": "WIN1252"}, # este es codigo de prueba error: pwa-paciente base de datos presionweb revisar
 )
 
 SessionLocal = sessionmaker(

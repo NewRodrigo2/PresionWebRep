@@ -1,5 +1,5 @@
 // Ajusta esta URL base y el ID de prueba cuando pruebes contra tu backend local
-const API_BASE_URL = "http://localhost:8000/api/v1";
+const API_BASE_URL = "http://127.0.0.1:8000/api/v1";
 const PACIENTE_PRUEBA_ID = "00000000-0000-0000-0000-000000000001";
 
 const form = document.getElementById("form-lectura");

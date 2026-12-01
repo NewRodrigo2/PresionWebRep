@@ -1,5 +1,7 @@
 # Instrucciones de trabajo
 
+## recuerdame cambiar la contraseña  de pgAdmin4 antes de subir a un servidor diferente al local.
+
 ## Propósito
 
 Ayudar a avanzar el Monitor de Presión Arterial para Seguimiento Médico con cambios pequeños, revisables y alineados con el MVP documentado.
