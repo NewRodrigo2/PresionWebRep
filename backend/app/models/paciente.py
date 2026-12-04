@@ -1,8 +1,6 @@
-import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import BigInteger, Boolean, Date, DateTime, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -11,11 +9,9 @@ from app.core.database import Base
 class Paciente(Base):
     __tablename__ = "pacientes"
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
-    )
-    usuario_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    usuario_id: Mapped[int] = mapped_column(
+        BigInteger,
         ForeignKey("usuarios.id", ondelete="CASCADE"),
         unique=True,
         nullable=False,
@@ -27,13 +23,12 @@ class Paciente(Base):
     consentimiento_fecha: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+    fecha_nacimiento: Mapped[date | None] = mapped_column(Date, nullable=True)
+    sexo: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    telefono: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    observaciones: Mapped[str | None] = mapped_column(Text, nullable=True)
 
-    # Umbrales personalizados opcionales (si no están definidos, se usará "SIN CLASIFICAR" o regla base)
-    sistolica_alta: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    diastolica_alta: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    pulso_bajo: Mapped[int | None] = mapped_column(Integer, default=50, nullable=True)
-
-    creado_en: Mapped[datetime] = mapped_column(
+    fecha_registro: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
         nullable=False,

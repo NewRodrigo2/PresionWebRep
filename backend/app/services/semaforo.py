@@ -1,32 +1,36 @@
 from app.models.lectura import EstadoSemaforo
-from app.models.paciente import Paciente
+from app.models.seguimiento import ConfiguracionAlertas
 
 
 def evaluar_semaforo(
-    paciente: Paciente,
+    *,
+    configuracion: ConfiguracionAlertas | None,
     sistolica: int,
     diastolica: int,
     pulso: int,
 ) -> EstadoSemaforo:
-    """
-    Evalúa el estado del semáforo a partir de los umbrales definidos para el paciente.
-    Si el paciente no tiene umbrales de presión configurados, devuelve SIN_CLASIFICAR.
-    """
-    if paciente.sistolica_alta is None or paciente.diastolica_alta is None:
+    """Calcula el estado una sola vez al registrar; después se conserva inmutable."""
+    if configuracion is None:
         return EstadoSemaforo.SIN_CLASIFICAR
 
-    pulso_minimo = paciente.pulso_bajo if paciente.pulso_bajo is not None else 50
+    pulso_rojo = pulso < configuracion.pulso_rojo_menor_que
+    if diastolica < 90:
+        # Decisión 033: en sistólica aislada, exactamente 140 es AMARILLO
+        # y todo valor superior es ROJO (corte configurable inicial 141).
+        presion_roja = sistolica >= configuracion.sistolica_aislada_roja_desde
+    else:
+        presion_roja = (
+            sistolica >= configuracion.sistolica_roja
+            or diastolica >= configuracion.diastolica_roja
+        )
 
-    # Alerta alta (ROJO): supera umbrales altos o pulso muy bajo
-    if (
-        sistolica >= paciente.sistolica_alta + 15
-        or diastolica >= paciente.diastolica_alta + 10
-        or pulso < pulso_minimo
-    ):
+    if presion_roja or pulso_rojo:
         return EstadoSemaforo.ROJO
 
-    # Precaución (AMARILLO): alcanza o se acerca al umbral configurado
-    if sistolica >= paciente.sistolica_alta or diastolica >= paciente.diastolica_alta:
+    presion_amarilla = (
+        sistolica >= configuracion.sistolica_amarilla
+        or diastolica >= configuracion.diastolica_amarilla
+    )
+    if presion_amarilla:
         return EstadoSemaforo.AMARILLO
-
     return EstadoSemaforo.VERDE

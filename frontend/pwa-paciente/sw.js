@@ -1,4 +1,4 @@
-const CACHE_NAME = "presionweb-pwa-v1";
+const CACHE_NAME = "presionweb-pwa-v2";
 const ARCHIVOS_BASE = [
   "./",
   "./index.html",

@@ -2,6 +2,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import jwt
+import uuid
 from passlib.context import CryptContext
 
 from app.core.config import settings
@@ -23,6 +24,7 @@ def create_access_token(
     subject: str,
     rol: str,
     expires_minutes: int | None = None,
+    reauth_at: datetime | None = None,
 ) -> str:
     """Crea un token JWT firmado con el sujeto (usuario_id) y rol."""
     expire_delta = expires_minutes or settings.access_token_expire_minutes
@@ -33,7 +35,10 @@ def create_access_token(
         "rol": rol,
         "exp": expire_at,
         "iat": datetime.now(timezone.utc),
+        "jti": str(uuid.uuid4()),
     }
+    if reauth_at is not None:
+        payload["reauth_at"] = reauth_at
     return jwt.encode(payload, settings.secret_key, algorithm=settings.algorithm)
 
 

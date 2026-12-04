@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, ForeignKey, Integer, LargeBinary, String
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -11,72 +11,98 @@ from app.core.database import Base
 class CredencialPasskey(Base):
     __tablename__ = "credenciales_passkey"
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    usuario_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("usuarios.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    usuario_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
-        ForeignKey("usuarios.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
-    )
-    credential_id: Mapped[str] = mapped_column(String(512), unique=True, nullable=False)
-    public_key: Mapped[str] = mapped_column(Text, nullable=False)
-    sign_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    etiqueta_dispositivo: Mapped[str | None] = mapped_column(String(120), nullable=True)
-    activa: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    credential_id: Mapped[bytes] = mapped_column(LargeBinary, unique=True, nullable=False)
+    clave_publica: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    contador_firmas: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    nombre_dispositivo: Mapped[str | None] = mapped_column(String(120))
+    revocada_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     creada_en: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
-        nullable=False,
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )
-    ultimo_uso_en: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
+    ultimo_uso_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class ActivacionPasskey(Base):
     __tablename__ = "activaciones_passkey"
-
-    id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    __table_args__ = (
+        CheckConstraint("proposito IN ('ALTA', 'RECUPERACION')", name="ck_activacion_passkey_proposito"),
+        CheckConstraint("vence_en > creada_en", name="ck_activacion_passkey_vigencia"),
+        CheckConstraint(
+            "(proposito = 'ALTA' AND paciente_id IS NULL) OR "
+            "(proposito = 'RECUPERACION' AND paciente_id IS NOT NULL)",
+            name="ck_activacion_passkey_paciente",
+        ),
     )
-    usuario_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
-        ForeignKey("usuarios.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    paciente_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("pacientes.id", ondelete="CASCADE"), nullable=True, index=True
     )
     codigo_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    proposito: Mapped[str] = mapped_column(String(20), nullable=False)
+    iniciada_por: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("usuarios.id"), nullable=False
+    )
     expira_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    usada: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     creada_en: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
-        nullable=False,
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
+    )
+    consumida_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class WebAuthnChallenge(Base):
+    __tablename__ = "webauthn_challenges"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    challenge: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    proposito: Mapped[str] = mapped_column(String(20), nullable=False)
+    activacion_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("activaciones_passkey.id", ondelete="CASCADE")
+    )
+    user_handle: Mapped[bytes | None] = mapped_column(LargeBinary)
+    expira_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    consumido_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    creado_en: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )
 
 
 class AuditLog(Base):
     __tablename__ = "audit_log"
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    usuario_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("usuarios.id", ondelete="SET NULL"), nullable=True, index=True
     )
-    actor_usuario_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True),
-        ForeignKey("usuarios.id", ondelete="SET NULL"),
-        nullable=True,
-        index=True,
+    rol_actor: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    paciente_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("pacientes.id", ondelete="SET NULL"), nullable=True, index=True
     )
-    accion: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
-    recurso: Mapped[str] = mapped_column(String(100), nullable=False)
+    solicitud_token_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("solicitudes_reactivacion_token.id", ondelete="SET NULL"), nullable=True
+    )
+    accion: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
+    recurso_tipo: Mapped[str | None] = mapped_column(String(60), nullable=True)
     recurso_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
-    detalle: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    metadatos: Mapped[dict] = mapped_column(JSONB, default=dict, nullable=False)
+    resultado: Mapped[str] = mapped_column(String(30), default="EXITOSO", nullable=False)
+    codigo_resultado: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    correlation_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True, index=True)
     ip_origen: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    creado_en: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
-        nullable=False,
-        index=True,
+    fecha_hora: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False, index=True
+    )
+
+
+class SesionRevocada(Base):
+    __tablename__ = "sesiones_revocadas"
+
+    jti: Mapped[str] = mapped_column(String(36), primary_key=True)
+    vence_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    revocada_en: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )

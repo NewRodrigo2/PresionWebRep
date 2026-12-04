@@ -1,6 +1,19 @@
 from app.models.lectura import EstadoSemaforo, Lectura
 from app.models.paciente import Paciente
-from app.models.seguridad import ActivacionPasskey, AuditLog, CredencialPasskey
+from app.models.seguridad import (
+    ActivacionPasskey,
+    AuditLog,
+    CredencialPasskey,
+    SesionRevocada,
+    WebAuthnChallenge,
+)
+from app.models.seguimiento import (
+    Asignacion,
+    ConfiguracionAlertas,
+    Medico,
+    SolicitudReactivacionToken,
+    TokenPaciente,
+)
 from app.models.usuario import RolUsuario, Usuario
 
 __all__ = [
@@ -12,4 +25,11 @@ __all__ = [
     "CredencialPasskey",
     "ActivacionPasskey",
     "AuditLog",
+    "Medico",
+    "Asignacion",
+    "ConfiguracionAlertas",
+    "TokenPaciente",
+    "SolicitudReactivacionToken",
+    "SesionRevocada",
+    "WebAuthnChallenge",
 ]

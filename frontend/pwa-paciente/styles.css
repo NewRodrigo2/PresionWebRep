@@ -87,6 +87,23 @@ body {
   background-color: #0b3a63;
 }
 
+.boton-principal:disabled {
+  background-color: #718096;
+  cursor: not-allowed;
+}
+
+.boton-secundario {
+  margin-top: 6px;
+  font-size: 1.125rem;
+  font-weight: 650;
+  padding: 14px;
+  border: 2px solid #0f4c81;
+  border-radius: 12px;
+  background-color: #ffffff;
+  color: #0f4c81;
+  cursor: pointer;
+}
+
 .resultado {
   border-left: 8px solid #718096;
 }

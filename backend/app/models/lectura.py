@@ -1,10 +1,8 @@
 import enum
-import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, Index, Integer, String
-from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import BigInteger, CheckConstraint, DateTime, Enum, ForeignKey, Index, Integer, String
+from sqlalchemy.orm import Mapped, mapped_column, synonym
 
 from app.core.database import Base
 
@@ -19,36 +17,37 @@ class EstadoSemaforo(str, enum.Enum):
 class Lectura(Base):
     __tablename__ = "lecturas"
     __table_args__ = (
-        CheckConstraint("sistolica > 0 AND sistolica <= 350", name="ck_lectura_sistolica_rango"),
-        CheckConstraint("diastolica > 0 AND diastolica <= 250", name="ck_lectura_diastolica_rango"),
-        CheckConstraint("pulso > 0 AND pulso <= 300", name="ck_lectura_pulso_rango"),
-        Index("ix_lecturas_paciente_tomada_en", "paciente_id", "tomada_en"),
+        CheckConstraint("sistolica BETWEEN 80 AND 300", name="ck_lectura_sistolica_rango"),
+        CheckConstraint("diastolica BETWEEN 40 AND 200", name="ck_lectura_diastolica_rango"),
+        CheckConstraint("pulso BETWEEN 30 AND 250", name="ck_lectura_pulso_rango"),
+        CheckConstraint("sistolica > diastolica", name="ck_lectura_presion_coherente"),
+        Index("ix_lecturas_paciente_fecha_hora", "paciente_id", "fecha_hora"),
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
-    )
-    paciente_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True),
-        ForeignKey("pacientes.id", ondelete="CASCADE"),
-        nullable=False,
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    paciente_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("pacientes.id", ondelete="CASCADE"), nullable=False
     )
     sistolica: Mapped[int] = mapped_column(Integer, nullable=False)
     diastolica: Mapped[int] = mapped_column(Integer, nullable=False)
     pulso: Mapped[int] = mapped_column(Integer, nullable=False)
-    estado_semaforo: Mapped[EstadoSemaforo] = mapped_column(
-        Enum(EstadoSemaforo, name="estado_semaforo_enum"),
+    estado: Mapped[EstadoSemaforo] = mapped_column(
+        Enum(EstadoSemaforo, name="estado_lectura_enum"),
         default=EstadoSemaforo.SIN_CLASIFICAR,
         nullable=False,
     )
-    notas: Mapped[str | None] = mapped_column(String(300), nullable=True)
-    tomada_en: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
-        nullable=False,
+    comentarios: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    origen: Mapped[str] = mapped_column(String(30), default="PWA_MANUAL", nullable=False)
+    zona_horaria_registro: Mapped[str] = mapped_column(String(64), nullable=False)
+    fecha_hora: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )
-    registrada_en: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
-        nullable=False,
+    creado_en: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )
+
+    # Aliases transitorios para las tablas/código locales anteriores a DOC-400.
+    estado_semaforo = synonym("estado")
+    notas = synonym("comentarios")
+    tomada_en = synonym("fecha_hora")
+    registrada_en = synonym("creado_en")

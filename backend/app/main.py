@@ -3,11 +3,13 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import settings
+from app.core.errors import instalar_manejadores_errores
 
 app = FastAPI(
     title=settings.app_name,
     debug=settings.debug,
 )
+instalar_manejadores_errores(app)
 
 app.add_middleware(
     CORSMiddleware,

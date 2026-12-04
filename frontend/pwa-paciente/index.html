@@ -15,6 +15,52 @@
         <p class="subtitulo">Registra tu toma de presión arterial</p>
       </header>
 
+      <section class="tarjeta acceso" aria-live="polite">
+        <p id="estado-sesion">Inicia sesión con tu passkey para registrar lecturas.</p>
+        <button id="ingresar-passkey" type="button" class="boton-principal">Ingresar con passkey</button>
+        <button id="cerrar-sesion" type="button" class="boton-secundario oculto">Cerrar sesión</button>
+      </section>
+
+      <section id="token-card" class="tarjeta oculto" aria-live="polite">
+        <h2>Token para elegir médico principal</h2>
+        <p id="estado-token"></p>
+        <button id="solicitar-reactivacion" type="button" class="boton-secundario oculto">
+          Solicitar reactivación
+        </button>
+      </section>
+
+      <section id="alta-passkey" class="tarjeta oculto">
+        <h2>Activa tu acceso</h2>
+        <p>Registra tus datos y crea una passkey en este dispositivo.</p>
+        <form id="form-alta-passkey" class="formulario">
+          <div class="campo">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" name="nombre" minlength="1" maxlength="100" />
+          </div>
+          <div class="campo">
+            <label for="apellidos">Apellidos</label>
+            <input id="apellidos" name="apellidos" minlength="1" maxlength="150" />
+          </div>
+          <div class="campo">
+            <label for="correo">Correo (opcional)</label>
+            <input id="correo" name="correo" type="email" maxlength="150" />
+          </div>
+          <div class="campo">
+            <label for="fecha-nacimiento">Fecha de nacimiento (opcional)</label>
+            <input id="fecha-nacimiento" name="fecha-nacimiento" type="date" />
+          </div>
+          <div class="campo">
+            <label for="sexo">Sexo (opcional)</label>
+            <input id="sexo" name="sexo" maxlength="20" />
+          </div>
+          <div class="campo">
+            <label for="telefono">Teléfono (opcional)</label>
+            <input id="telefono" name="telefono" maxlength="50" />
+          </div>
+          <button type="submit" class="boton-principal">Crear passkey y activar</button>
+        </form>
+      </section>
+
       <section class="tarjeta">
         <form id="form-lectura" class="formulario">
           <div class="campo">
@@ -70,7 +116,7 @@
             />
           </div>
 
-          <button type="submit" class="boton-principal">
+          <button type="submit" class="boton-principal" disabled>
             Guardar lectura
           </button>
         </form>

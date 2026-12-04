@@ -2,7 +2,17 @@
 
 Las prioridades son sugeridas para ordenar la revisión. Una propuesta no equivale a una decisión aprobada.
 
-## Antes de iniciar implementación funcional
+## Alineación de implementación con requisitos aprobados
+
+- [x] Alinear la base del backend con DOC-400 y DOC-500: autenticación/roles, lecturas autenticadas e inmutables, hora asignada por servidor, auditoría, passkeys, tokens, umbrales aprobados y rutas de consulta. Evidencia: modelos, esquemas, servicios y endpoints bajo `backend/app/`; revisión estática de sintaxis completada el 2026-12-03. No se ejecutaron pruebas ni migraciones por instrucción del responsable.
+- [ ] Revisar y conciliar la base de datos existente antes de aplicar Alembic. La migración inicial solo crea el esquema en una base vacía y se detiene si encuentra tablas sin historial de migraciones; no se inspeccionó ni modificó la base local.
+- [ ] Instalar y fijar las dependencias declaradas (`email-validator`, `tzdata`) en el entorno de desarrollo/despliegue y verificar el arranque cuando se autoricen pruebas.
+- [ ] Migrar la PWA existente de HTML/JavaScript al stack aprobado React + TypeScript, React Router v7 Framework Mode SPA, Vite, npm workspaces y cliente API compartido.
+- [ ] Implementar en la PWA las pantallas aprobadas de historial, gráficas y cuenta; hoy están disponibles activación/passkey, registro de lectura y estado/solicitud del token.
+- [ ] Crear los portales visuales médico y administrativo conforme a DOC-203/DOC-302. Hay endpoints backend parciales, pero no existe la app del portal.
+- [ ] Confirmar con el responsable del proyecto si reingresar contraseña ADMIN y emitir un JWT de cinco minutos satisface el requisito aprobado de autenticación reforzada para reactivar tokens; dejar constancia como decisión antes de producción.
+- [ ] Implementar límites de frecuencia para autenticación y activación/recuperación passkey, incluyendo las respuestas 429 previstas por el contrato.
+- [ ] Cuando el responsable lo autorice, añadir y ejecutar pruebas automatizadas para permisos, clasificación, inmutabilidad, WebAuthn, tokens y migraciones. En esta tarea no se ejecutaron pruebas, según instrucción explícita.
 
 - [x] Actualizar el índice maestro con un inventario fiel de los documentos presentes y sus estados. Queda decidir si se renombran los archivos heredados para que coincidan con sus títulos.
 - [x] Añadir el encabezado que faltaba a M-005 y contrastar M-006 a M-010 del DOC-203 con DOC-302.
