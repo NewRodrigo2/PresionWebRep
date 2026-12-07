@@ -1,0 +1,15 @@
+{
+  "name": "presionweb-frontend",
+  "private": true,
+  "workspaces": [
+    "pwa-paciente",
+    "portal-medico",
+    "shared/api-client"
+  ],
+  "scripts": {
+    "dev:pwa": "npm run dev --workspace @presionweb/pwa-paciente",
+    "dev:portal": "npm run dev --workspace @presionweb/portal-medico",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}

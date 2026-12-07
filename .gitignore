@@ -34,6 +34,7 @@ yarn-debug.log*
 pnpm-debug.log*
 .npm/
 .vite/
+.react-router/
 coverage/
 
 # Editores y sistemas operativos

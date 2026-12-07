@@ -1,0 +1,21 @@
+.notice {
+  position: fixed;
+  inset: auto 1rem 1rem;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #9fb7ca;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 4px 20px #102a4330;
+}
+
+.notice p { margin: 0; }
+.button { min-height: 48px; padding: 0.5rem 1rem; border: 1px solid #0f4c81; border-radius: 0.5rem; background: #fff; color: #0f4c81; font: inherit; font-weight: 700; }
+
+@media (max-width: 520px) {
+  .notice { flex-wrap: wrap; }
+}

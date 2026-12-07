@@ -643,3 +643,147 @@ Impacto
     • Las observaciones futuras de colegas y las revisiones legales/operativas siguen sus pendientes separados y no reabren esta aprobación, salvo que impliquen cambios al alcance aprobado.
 Estado
 APROBADA por el responsable del proyecto.
+
+Decisión 036
+Fecha
+2026-12-05
+Nombre
+Autenticación reforzada de ADMIN para reactivar tokens.
+Descripción
+Para satisfacer el requisito aprobado de autenticación reforzada reciente al reactivar un token de paciente, ADMIN reingresa su contraseña y el backend emite un JWT de cinco minutos. La ruta de reactivación requiere ese JWT temporal. Este mecanismo se considera suficiente para cumplir el requisito.
+Motivo
+Precisar el mecanismo operativo de la autenticación reforzada requerida en el flujo administrativo de reactivación de tokens.
+Impacto
+    • Se aprueba la interpretación implementada en `POST /api/v1/auth/step-up` y `POST /api/v1/admin/solicitudes-token/{solicitud_id}/reactivar`.
+    • Se cierra el pendiente de confirmar este mecanismo antes de producción; los demás pendientes de privacidad, conservación y seguridad continúan vigentes por separado.
+Estado
+APROBADA por confirmación explícita del responsable del proyecto.
+
+Decisión 037
+Fecha
+2026-12-06
+Nombre
+Límites de frecuencia para autenticación y ceremonias passkey.
+Descripción
+Aplicar buckets de tokens persistidos en PostgreSQL, con claves HMAC y respuesta 429 con `Retry-After`. Login y reautenticación ADMIN: capacidad 20 por origen con recarga de un token cada 15 segundos y capacidad 5 por cuenta/origen con recarga cada 180 segundos. Opciones de login passkey: capacidad 10 por origen con recarga cada 30 segundos. Verificación passkey: capacidad 20 por origen con recarga cada 15 segundos y capacidad 5 por credencial/origen con recarga cada 180 segundos. Emisión de activaciones por operador: capacidad 30 con recarga cada 120 segundos; recuperación, capacidad 3 por paciente con recarga cada 8 horas. Opciones de registro: capacidad 10 por origen con recarga cada 30 segundos y capacidad 10 por activación con recarga cada 60 segundos. Finalización de registro: capacidad 10 por origen con recarga cada 30 segundos y capacidad 5 por código de activación con recarga cada 120 segundos. Un desafío WebAuthn se consume al completarse o ante un fallo terminal.
+Motivo
+Reducir fuerza bruta y abuso automatizado en autenticación y recuperación sin añadir Redis u otra infraestructura al MVP, y conservar límites compartidos entre procesos usando PostgreSQL ya aprobado.
+Impacto
+    • Los límites se aplican por origen y, cuando corresponde, también por cuenta, credencial, activación, código u operador. Las claves almacenadas son HMAC; no contienen en claro emails, credenciales o códigos de activación.
+    • Los fallos no bloquean globalmente la cuenta desde otros orígenes; los tokens se recargan progresivamente. Las respuestas excedidas usan 429 y `Retry-After`.
+    • Se agrega `rate_limit_buckets` con una migración Alembic aditiva. La limpieza de buckets inactivos se ejecuta periódicamente.
+Estado
+APROBADA por instrucción explícita del responsable del proyecto.
+
+Decisión 040
+Fecha
+2026-12-06
+Nombre
+Objetivo de disponibilidad mensual.
+Descripción
+El objetivo de disponibilidad del servicio será 99.5% mensual. Las opciones de alojamiento consideradas son Vercel + Supabase, Railway y Render; todavía no se selecciona proveedor.
+Motivo
+Precisar el nivel de disponibilidad esperado para el requisito de acceso 24/7 y registrar las alternativas de alojamiento en evaluación.
+Impacto
+    • El diseño operativo debe permitir medir la disponibilidad mensual y atender las interrupciones dentro de este objetivo (hasta aproximadamente 3 horas y 36 minutos de indisponibilidad en un mes de 30 días).
+    • El objetivo no define todavía ventanas de mantenimiento, exclusiones, responsables de guardia, monitoreo, respaldo, pérdida de datos aceptable ni tiempos de recuperación.
+    • “Manual” fue una errata y no añade ningún requisito operativo.
+Estado
+Objetivo de 99.5% aprobado por instrucción explícita del responsable; proveedor y procedimientos operativos pendientes.
+
+Decisión 038
+Fecha
+2026-12-06
+Nombre
+Aceptación electrónica obligatoria del aviso de privacidad.
+Descripción
+Los alcances legales de PresionWeb fueron validados por un abogado, según informa el responsable del proyecto. Antes de habilitar al paciente para usar la plataforma, deberá aceptar electrónicamente el aviso de privacidad mediante una casilla. El flujo no registrará firmas físicas. El responsable del aviso será el desarrollador, pero queda pendiente definir si aparecerá como persona física o mediante una empresa; aún no se ha elegido proveedor de alojamiento. Los procedimientos de derechos ARCO y los plazos de conservación continúan pendientes.
+Motivo
+Definir el mecanismo de aceptación del aviso y registrar por separado los datos operativos y aspectos legales todavía no determinados.
+Impacto
+    • El alta/uso del paciente debe quedar bloqueado hasta registrar la aceptación electrónica.
+    • La implementación debe conservar evidencia verificable de la aceptación. El modelo actual cuenta con `consentimiento_expreso` y `consentimiento_fecha`, pero los flujos existentes inicializan la aceptación en falso.
+    • La PWA mostrará un descargo visible que indique que PresionWeb no es un canal de emergencias ni sustituye el expediente clínico oficial.
+    • La identidad final del responsable y la información del proveedor de alojamiento deben definirse antes de publicar el aviso para producción.
+    • El procedimiento ARCO y los plazos de conservación no se consideran resueltos por esta decisión.
+Estado
+APROBADA por instrucción explícita del responsable del proyecto; alcance legal general informado como validado por abogado. Identidad del responsable, proveedor, ARCO y conservación pendientes.
+
+Decisión 039
+Fecha
+2026-12-06
+Nombre
+Correo electrónico opcional para pacientes.
+Descripción
+El correo electrónico no es un dato obligatorio para las cuentas PACIENTE. El alta del paciente puede realizarse sin correo; las cuentas MEDICO y ADMIN mantienen el correo obligatorio para autenticación.
+Motivo
+Alinear el modelo de datos y el contrato de alta con el flujo de acceso de pacientes mediante passkey, sin contraseña.
+Impacto
+    • En `usuarios`, el correo de PACIENTE puede ser NULL; cuando se proporcione, debe ser único.
+    • DOC-400 y DOC-500 deben reflejar el correo opcional para PACIENTE y obligatorio para MEDICO/ADMIN.
+    • La implementación actual ya declara opcional el correo en el modelo SQLAlchemy y el esquema de alta de paciente; no requiere cambio de esquema de base de datos.
+Estado
+APROBADA por instrucción explícita del responsable del proyecto.
+
+Decisión 041
+Fecha
+2026-12-06
+Nombre
+Aprobación del roadmap como plan de trabajo.
+Descripción
+El responsable aprueba `docs/ROADMAP.md` como plan para organizar las fases, prioridades y salidas de trabajo del MVP. Esta aprobación no incorpora requisitos nuevos ni cierra decisiones operativas que el documento mantiene pendientes.
+Motivo
+Autorizar la ejecución ordenada del trabajo restante según el avance y alcance documentados.
+Impacto
+    • Las tareas se priorizan conforme al orden y a las fases del roadmap.
+    • La selección del proveedor de alojamiento y los objetivos/procedimientos de respaldo y recuperación permanecen pendientes para la fase de despliegue.
+    • Los asuntos de privacidad, consentimiento, dependencias y verificación se mantienen según los documentos vigentes.
+Estado
+APROBADA por instrucción explícita del responsable del proyecto.
+
+Decisión 042
+Fecha
+2026-12-06
+Nombre
+Autorización para añadir y ejecutar pruebas automatizadas.
+Descripción
+El responsable autoriza añadir y ejecutar las pruebas automatizadas pendientes para verificar permisos, clasificación, inmutabilidad, WebAuthn, tokens y migraciones.
+Motivo
+Obtener evidencia automatizada de que la implementación respeta los requisitos aprobados.
+Impacto
+    • Se pueden crear pruebas y ejecutarlas en un entorno aislado, sin alterar datos del proyecto ni de la base local usada para desarrollo.
+    • Los resultados, limitaciones de cobertura y fallos encontrados se documentarán en `agente/ESTADO.md` y `agente/PENDIENTES.md`.
+Estado
+APROBADA por instrucción explícita del responsable del proyecto.
+
+Decisión 043
+Fecha
+2026-12-06
+Nombre
+Separación del trabajo en etapa local y etapa remota.
+Descripción
+El desarrollo se organizará en dos etapas: primero terminar y verificar el proyecto en la computadora local, usando datos de prueba; después crear y preparar el entorno remoto para acceso por internet.
+Motivo
+Completar funcionalidad y verificaciones antes de asumir costos, configuración y operación de un hosting remoto.
+Impacto
+    • La etapa local incluye terminar el aviso y consentimiento, integrar y verificar los clientes con la API y PostgreSQL local, ampliar pruebas y documentar la operación de desarrollo.
+    • La etapa remota incluye elegir proveedor, configurar dominio/HTTPS/WebAuthn, aplicar migraciones, definir y probar respaldos/recuperación, monitoreo y disponibilidad.
+    • Derechos ARCO, conservación e identidad del responsable del aviso deben resolverse antes del uso real. No se usarán datos reales durante pruebas locales.
+Estado
+APROBADA por instrucción explícita del responsable del proyecto.
+
+Decisión 044
+Fecha
+2026-12-06
+Nombre
+Identidad y contacto del responsable del tratamiento.
+Descripción
+El responsable del tratamiento de los datos personales será Rodrigo Romero Martin del Campestre, como persona física. Domicilio: La pajarera #8, Tamazula de Gordiano, Colima. Correo de contacto: rod.rom.ma3@gmail.com.
+Motivo
+Definir la identidad y el medio de contacto que deberán incluirse en el aviso de privacidad.
+Impacto
+    • Se cierra la decisión entre persona física o empresa y quedan definidos domicilio y correo de contacto.
+    • Incorporar esta información al aviso de privacidad antes de publicarlo.
+    • Los derechos ARCO, plazos de conservación y elección de proveedor de alojamiento permanecen pendientes.
+Estado
+APROBADA por instrucción explícita del responsable del proyecto.

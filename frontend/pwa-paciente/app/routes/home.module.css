@@ -1,0 +1,69 @@
+.container { width: min(100%, 560px); margin: 0 auto; padding: 1.25rem 1rem 2.5rem; }
+.header { padding: 0.5rem 0 1.25rem; text-align: center; }
+.brandMark { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto 0.45rem; border-radius: 14px; background: #0f4c81; color: #fff; font-size: 2rem; font-weight: 400; line-height: 1; }
+.header h1 { margin: 0; color: #0f4c81; font-size: 1.8rem; letter-spacing: -0.04em; }
+.header p { margin: 0.1rem 0 0; color: #65758a; font-size: 1rem; }
+.offline { margin: 0 0 1rem; padding: 0.8rem 1rem; border-radius: 0.75rem; background: #fff7df; color: #6b4d00; font-weight: 650; }
+.card { margin: 0 0 1rem; padding: 1.1rem; border: 1px solid #e2e9f0; border-radius: 1rem; background: #fff; box-shadow: 0 6px 24px #15324b0a; }
+.card h2 { margin: 0; color: #183c5a; font-size: 1.2rem; }
+.card > p { color: #4a5e72; }
+.sessionText { margin: 0 0 0.85rem; font-weight: 600; }
+.sectionHeading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.eyebrow { color: #5f7890; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; }
+.clock { color: #0f4c81; font-size: 1.6rem; }
+.form { display: flex; flex-direction: column; gap: 0.9rem; }
+.field { display: flex; flex-direction: column; gap: 0.35rem; color: #21374b; font-size: 1rem; font-weight: 700; }
+.field span { color: #697b8b; font-size: 0.88rem; font-weight: 500; }
+.field input { width: 100%; min-height: 56px; padding: 0.75rem 0.9rem; border: 1px solid #b8c7d5; border-radius: 0.65rem; background: #fff; color: #15283a; font-size: 1.15rem; }
+.field input::placeholder { color: #8797a7; }
+.field input:focus { border-color: #0f4c81; outline: 3px solid #0f4c8126; }
+.primaryButton, .secondaryButton { width: 100%; min-height: 56px; border-radius: 0.7rem; font-size: 1.06rem; font-weight: 750; }
+.primaryButton { border: 0; background: #0f4c81; color: #fff; }
+.primaryButton:hover:not(:disabled) { background: #0b3a63; }
+.secondaryButton { border: 2px solid #0f4c81; background: #fff; color: #0f4c81; }
+.secondaryButton:hover:not(:disabled) { background: #eef5fb; }
+.helper { margin: -0.45rem 0 0; color: #617387; font-size: 0.85rem; text-align: center; }
+.tokenText { margin: 0.75rem 0 1rem; }
+.notice { position: relative; margin: 0 0 1rem; padding: 1rem 1rem 0.8rem; border: 1px solid #cdd8e2; border-left: 7px solid #65758a; border-radius: 0.8rem; background: #fff; }
+.notice h2 { margin: 0; font-size: 1.08rem; }
+.notice p { margin: 0.25rem 3.5rem 0.2rem 0; color: #45586b; }
+.success { border-left-color: #288055; background: #f1fbf5; }
+.warning { border-left-color: #bb891b; background: #fff9e8; }
+.error { border-left-color: #b83434; background: #fff4f4; }
+.dismissButton { position: absolute; right: 0.75rem; bottom: 0.65rem; min-height: 40px; padding: 0.35rem 0.6rem; border: 0; background: transparent; color: #0f4c81; font-weight: 700; }
+.footer { padding: 0.25rem 0.5rem; color: #718096; font-size: 0.82rem; text-align: center; }
+.navigation { position: sticky; top: 0.5rem; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.3rem; margin: 0 0 1rem; padding: 0.35rem; border: 1px solid #dbe5ee; border-radius: 0.9rem; background: #f7fafcF2; backdrop-filter: blur(10px); }
+.navButton { min-height: 48px; padding: 0.35rem 0.2rem; border: 0; border-radius: 0.65rem; background: transparent; color: #3c5368; font: inherit; font-size: 0.88rem; font-weight: 700; }
+.navButton:hover { background: #e9f1f7; }
+.navSelected { background: #0f4c81; color: white; }
+.navSelected:hover { background: #0b3a63; }
+.periods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; margin: 0 0 1rem; }
+.periodButton { min-height: 46px; padding: 0.35rem; border: 1px solid #b8c7d5; border-radius: 0.6rem; background: #fff; color: #29445d; font: inherit; font-size: 0.9rem; font-weight: 700; }
+.periodButton:hover { background: #eef5fb; }
+.periodSelected { border-color: #0f4c81; background: #eaf3fa; color: #0f4c81; box-shadow: inset 0 0 0 1px #0f4c81; }
+.readingList { display: grid; gap: 0.7rem; margin: 0; padding: 0; list-style: none; }
+.readingItem { padding: 0.9rem; border: 1px solid #e2e9f0; border-radius: 0.75rem; background: #fbfdff; }
+.readingTop { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; color: #566b7e; font-size: 0.9rem; }
+.readingItem > p { margin: 0.65rem 0 0; color: #253e54; }
+.readingItem > p strong { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.readingComment { color: #607487 !important; font-size: 0.9rem; }
+.stateBadge { display: inline-flex; align-items: center; min-height: 30px; padding: 0.15rem 0.55rem; border-radius: 999px; background: #edf1f4; color: #425466; font-size: 0.75rem; font-weight: 800; }
+.stateVERDE { background: #e5f5eb; color: #176b3b; }
+.stateAMARILLO { background: #fff3cd; color: #795600; }
+.stateROJO { background: #fde8e7; color: #9e2925; }
+.stateSIN_CLASIFICAR { background: #edf1f4; color: #425466; }
+.chartSection { margin: 1.4rem 0 1.8rem; }
+.chartSection h3 { margin: 0 0 0.5rem; color: #26445e; font-size: 1.02rem; }
+.chartFrame { overflow: hidden; width: 100%; border: 1px solid #e2e9f0; border-radius: 0.75rem; background: #fcfdff; }
+.chartFrame svg { display: block; width: 100%; height: auto; min-height: 150px; }
+.chartLegend { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 0.6rem 0 0; padding: 0; list-style: none; color: #40586c; font-size: 0.9rem; }
+.chartLegend li { display: flex; align-items: center; gap: 0.4rem; }
+.chartLegend li span { width: 12px; height: 12px; border-radius: 50%; }
+.chartRange { margin: 0.5rem 0 0; color: #687b8e; font-size: 0.78rem; }
+.profileList { display: grid; gap: 0.75rem; margin: 0; }
+.profileList div { padding-bottom: 0.7rem; border-bottom: 1px solid #e6edf2; }
+.profileList dt { color: #65798c; font-size: 0.86rem; }
+.profileList dd { margin: 0.2rem 0 0; color: #203c55; font-weight: 700; }
+@media (max-width: 380px) { .navButton { font-size: 0.78rem; } .periodButton { font-size: 0.78rem; } .readingTop { align-items: flex-start; flex-direction: column; } }
+
+@media (min-width: 600px) { .container { padding-top: 2rem; } .card { padding: 1.35rem; } }

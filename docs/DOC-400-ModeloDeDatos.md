@@ -75,7 +75,7 @@ CREATE TABLE usuarios (
     id BIGSERIAL PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
     apellidos VARCHAR(150) NOT NULL,
-    email VARCHAR(255) NOT NULL UNIQUE,
+    email VARCHAR(255) UNIQUE,
     password_hash VARCHAR(255),
     rol VARCHAR(20) NOT NULL,
     activo BOOLEAN NOT NULL DEFAULT TRUE,
@@ -87,6 +87,8 @@ CREATE TABLE usuarios (
 );
 -- PACIENTE no tiene contraseña (password_hash NULL). MEDICO y ADMIN conservan
 -- contraseña; PACIENTE se autentica con credenciales públicas WebAuthn (passkeys).
+-- El email es obligatorio para MEDICO y ADMIN; para PACIENTE es opcional y,
+-- cuando se proporciona, debe ser único (Decisión 039).
 ```
 
 ## Credenciales passkey del paciente

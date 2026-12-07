@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, ForeignKey, Integer, LargeBinary, String
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, Float, ForeignKey, Integer, LargeBinary, String
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -47,7 +47,7 @@ class ActivacionPasskey(Base):
     iniciada_por: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("usuarios.id"), nullable=False
     )
-    expira_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    vence_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     creada_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )
@@ -105,4 +105,14 @@ class SesionRevocada(Base):
     vence_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
     revocada_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
+    )
+
+
+class RateLimitBucket(Base):
+    __tablename__ = "rate_limit_buckets"
+
+    key_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tokens_disponibles: Mapped[float] = mapped_column(Float, nullable=False)
+    actualizado_en: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False, index=True
     )

@@ -4,6 +4,7 @@ from app.models.seguridad import (
     ActivacionPasskey,
     AuditLog,
     CredencialPasskey,
+    RateLimitBucket,
     SesionRevocada,
     WebAuthnChallenge,
 )
@@ -31,5 +32,6 @@ __all__ = [
     "TokenPaciente",
     "SolicitudReactivacionToken",
     "SesionRevocada",
+    "RateLimitBucket",
     "WebAuthnChallenge",
 ]

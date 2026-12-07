@@ -20,4 +20,8 @@ python -m app.scripts.bootstrap_admin
 
 El comando crea una sola cuenta ADMIN y se niega a cambiar cuentas si ya existe una. No imprime ni guarda la contraseña en archivos del proyecto.
 
-Para el navegador local, sirve `frontend/pwa-paciente/` en `http://localhost:5500`; configura `WEBAUTHN_RP_ID` y `WEBAUTHN_ORIGIN` según el dominio final. WebAuthn requiere HTTPS fuera de localhost.
+## Frontend
+
+El workspace de npm se encuentra en `frontend/` y contiene la PWA de pacientes, el portal médico y el cliente API compartido. Copia `frontend/pwa-paciente/.env.example` a `.env` dentro de esa app si necesitas cambiar la URL del backend.
+
+Desde `frontend/`, instala dependencias con `npm install` y ejecuta la PWA con `npm run dev:pwa`. El servidor local de Vite usa un origen válido para WebAuthn en desarrollo; configura `WEBAUTHN_RP_ID` y `WEBAUTHN_ORIGIN` según el dominio final. WebAuthn requiere HTTPS fuera de localhost.

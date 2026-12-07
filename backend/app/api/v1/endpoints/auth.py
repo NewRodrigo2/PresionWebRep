@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 import jwt
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -21,6 +21,7 @@ from app.schemas.auth import (
     TokenResponse,
 )
 from app.services.auditoria import registrar_evento
+from app.services.rate_limit import clear_rate_limit, enforce_rate_limit
 
 router = APIRouter(prefix="/auth", tags=["Autenticación"])
 patient_auth_router = APIRouter(prefix="/paciente/auth/passkey", tags=["Autenticación paciente"])
@@ -28,7 +29,10 @@ patient_auth_router = APIRouter(prefix="/paciente/auth/passkey", tags=["Autentic
 
 @router.post("/login", response_model=TokenResponse)
 def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)) -> TokenResponse:
-    user = db.scalar(select(Usuario).where(func.lower(Usuario.correo) == payload.email.lower()))
+    normalized_email = payload.email.lower()
+    enforce_rate_limit(db, request, scope="auth.login.ip", subject="all", capacity=20, refill_seconds=15)
+    enforce_rate_limit(db, request, scope="auth.login.account", subject=normalized_email, capacity=5, refill_seconds=180)
+    user = db.scalar(select(Usuario).where(func.lower(Usuario.correo) == normalized_email))
     valid_role = user is not None and user.rol in (RolUsuario.MEDICO, RolUsuario.ADMIN)
     valid_password = bool(
         valid_role
@@ -52,6 +56,7 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
         db, actor=user, accion="INICIO_SESION", recurso="usuario", recurso_id=str(user.id)
     )
     db.commit()
+    clear_rate_limit(db, request, scope="auth.login.account", subject=normalized_email)
     token = create_access_token(str(user.id), user.rol.value)
     return TokenResponse(access_token=token, rol=user.rol.value, nombre_completo=user.nombre_completo)
 
@@ -105,9 +110,13 @@ def cambiar_contrasena(
 @router.post("/step-up", response_model=TokenResponse)
 def reautenticar_admin(
     payload: ReautenticacionRequest,
+    request: Request,
     user: Usuario = Depends(require_roles(RolUsuario.ADMIN)),
     db: Session = Depends(get_db),
 ) -> TokenResponse:
+    subject = f"admin:{user.id}"
+    enforce_rate_limit(db, request, scope="auth.step-up.ip", subject="all", capacity=20, refill_seconds=15)
+    enforce_rate_limit(db, request, scope="auth.step-up.account", subject=subject, capacity=5, refill_seconds=180)
     if not user.password_hash or not verify_password(payload.password_actual, user.password_hash):
         registrar_evento(
             db,
@@ -125,6 +134,7 @@ def reautenticar_admin(
         db, actor=user, accion="REAUTENTICACION_ADMIN", recurso="usuario", recurso_id=str(user.id)
     )
     db.commit()
+    clear_rate_limit(db, request, scope="auth.step-up.account", subject=subject)
     token = create_access_token(str(user.id), user.rol.value, expires_minutes=5, reauth_at=now)
     return TokenResponse(access_token=token, rol=user.rol.value, nombre_completo=user.nombre_completo)
 

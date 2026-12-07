@@ -64,6 +64,8 @@ Plaintext
     • P-005 Detalle de Lectura: Muestra fecha, hora, sistólica, diastólica, pulso y el estado devuelto por el backend (VERDE, AMARILLO, ROJO o SIN CLASIFICAR) desde GET /api/v1/lecturas/me/{lectura_id}. Los estados de color solo se activan cuando hay umbrales configurados y validados. No se ofrecen acciones de edición o borrado.
     • P-006 Gráficas: Visualización simple de evolución de sistólica, diastólica y pulso por período (7d, 30d, 90d, all) vía GET /api/v1/lecturas/me/graficas.
     • P-007 Mi Cuenta: Consulta datos básicos (GET /api/v1/auth/me). La passkey permite acceder a la cuenta; no es el token de selección del médico principal.
+    • Alta del paciente: antes de finalizar el alta y habilitar el uso de la plataforma, debe aceptar electrónicamente el aviso de privacidad mediante una casilla. No se registra firma física. Se conserva evidencia de aceptación y fecha-hora. La identidad final del responsable y el proveedor de alojamiento deben definirse antes de publicar el aviso.
+    • Aviso médico visible en la PWA: PresionWeb no es canal de emergencias, no es expediente clínico oficial y no emite diagnóstico ni prescripción automática. Ante síntomas graves, el paciente debe buscar atención de urgencia sin esperar una revisión en la plataforma.
     • P-008 Recuperar acceso: Si el paciente pierde sus passkeys, solicita recuperación presencial. MEDICO o ADMIN verifica su identidad y emite una activación temporal; al completar el alta de una nueva passkey se revocan las credenciales anteriores. El backend audita la recuperación.
 4. Portal Médico Web Responsive (DOC-203)
 4.1 Diseño Responsive y Triaje Rápido

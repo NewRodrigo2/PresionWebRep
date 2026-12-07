@@ -5,20 +5,22 @@ Las prioridades son sugeridas para ordenar la revisión. Una propuesta no equiva
 ## Alineación de implementación con requisitos aprobados
 
 - [x] Alinear la base del backend con DOC-400 y DOC-500: autenticación/roles, lecturas autenticadas e inmutables, hora asignada por servidor, auditoría, passkeys, tokens, umbrales aprobados y rutas de consulta. Evidencia: modelos, esquemas, servicios y endpoints bajo `backend/app/`; revisión estática de sintaxis completada el 2026-12-03. No se ejecutaron pruebas ni migraciones por instrucción del responsable.
-- [ ] Revisar y conciliar la base de datos existente antes de aplicar Alembic. La migración inicial solo crea el esquema en una base vacía y se detiene si encuentra tablas sin historial de migraciones; no se inspeccionó ni modificó la base local.
-- [ ] Instalar y fijar las dependencias declaradas (`email-validator`, `tzdata`) en el entorno de desarrollo/despliegue y verificar el arranque cuando se autoricen pruebas.
-- [ ] Migrar la PWA existente de HTML/JavaScript al stack aprobado React + TypeScript, React Router v7 Framework Mode SPA, Vite, npm workspaces y cliente API compartido.
-- [ ] Implementar en la PWA las pantallas aprobadas de historial, gráficas y cuenta; hoy están disponibles activación/passkey, registro de lectura y estado/solicitud del token.
-- [ ] Crear los portales visuales médico y administrativo conforme a DOC-203/DOC-302. Hay endpoints backend parciales, pero no existe la app del portal.
-- [ ] Confirmar con el responsable del proyecto si reingresar contraseña ADMIN y emitir un JWT de cinco minutos satisface el requisito aprobado de autenticación reforzada para reactivar tokens; dejar constancia como decisión antes de producción.
-- [ ] Implementar límites de frecuencia para autenticación y activación/recuperación passkey, incluyendo las respuestas 429 previstas por el contrato.
-- [ ] Cuando el responsable lo autorice, añadir y ejecutar pruebas automatizadas para permisos, clasificación, inmutabilidad, WebAuthn, tokens y migraciones. En esta tarea no se ejecutaron pruebas, según instrucción explícita.
+- [x] Revisar y conciliar la base de datos existente antes de aplicar Alembic. Evidencia (2026-12-05): `presionweb` estaba vacía y sin historial Alembic; se aplicó `0001_esquema_inicial`, se corrigió el nombre `vence_en` de activaciones de passkey para satisfacer su constraint y se verificó `alembic check` sin diferencias. Las 13 tablas quedaron vacías. `pytest` no encontró pruebas automatizadas.
+- [x] Resolver la discrepancia DOC-400/API/modelo sobre email de pacientes. Decisión 039 (2026-12-06): opcional para PACIENTE; obligatorio para MEDICO/ADMIN. DOC-400 y DOC-500 alineados; modelo y esquema backend ya aceptaban NULL.
+- [x] Instalar y fijar las dependencias declaradas (`email-validator==2.4.0`, `tzdata==2026.6`) en desarrollo. Evidencia (2026-12-06): instaladas en `backend/.venv` y fijadas en `backend/requirements.txt`; instalar también al preparar el entorno de despliegue.
+- [x] Migrar la PWA existente de HTML/JavaScript al stack aprobado React + TypeScript, React Router v7 Framework Mode SPA, Vite, npm workspaces y cliente API compartido. Evidencia (2026-12-05): workspace `frontend/` con PWA y shell portal; flujos actuales migrados; typecheck y builds de ambas apps correctos. PWA usa `vite-plugin-pwa` solo para recursos estáticos.
+- [x] Implementar en la PWA las pantallas aprobadas de historial, gráficas y cuenta. Evidencia (2026-12-05): navegación autenticada; historial con ventanas 7/30/90 días y todo, estado del backend y comentarios; gráficas cronológicas de sistólica, diastólica y pulso con períodos aprobados; cuenta con datos de `/auth/me`, estado/vigencia del token, solicitud de reactivación y cierre de sesión. No se añadieron edición/borrado ni reglas clínicas en frontend.
+- [x] Crear los portales visuales médico y administrativo conforme a DOC-203/DOC-302. Evidencia (2026-12-05): el portal médico implementa acceso MEDICO, dashboard, lista/búsqueda/filtros, detalle, historial, gráficas con referencias de umbral, alertas, consulta/edición protegida de umbrales, perfil y cambio de contraseña. El portal administrativo implementa A-001 para listar solicitudes y reactivar el mismo token tras reautenticación reforzada. Ambos usan cliente API compartido; no se presentan campos de ficha fuera del acceso aprobado. Sin verificación automatizada en esta tarea.
+- [x] Confirmar que reingresar contraseña ADMIN y emitir un JWT de cinco minutos satisface el requisito aprobado de autenticación reforzada para reactivar tokens. Evidencia (2026-12-05): confirmación explícita del responsable registrada en la Decisión 036 de `docs/MEMORIA-PROYECTO.md`.
+- [x] Implementar límites de frecuencia para autenticación y activación/recuperación passkey, incluyendo respuestas 429. Evidencia (2026-12-06): buckets de tokens compartidos en PostgreSQL, claves HMAC, límites por origen y por cuenta/credencial/activación/código/operador, `Retry-After` y consumo de desafíos tras fallo terminal. Decisión 037 y DOC-500 actualizados; se añadió la migración `0002_rate_limit_buckets`.
+- [x] Añadir y ejecutar pruebas automatizadas para permisos, clasificación, inmutabilidad, WebAuthn, tokens y migraciones. Evidencia (2026-12-06): 18 pasaron con pytest sobre SQLite temporal; `alembic check` de solo lectura en PostgreSQL local reportó cero operaciones pendientes. El test WebAuthn simula una prueba inválida y su consumo; la verificación criptográfica real queda para integración antes del despliegue.
+- [ ] Implementar el aviso de privacidad y aceptación electrónica obligatoria antes de habilitar al paciente; registrar aceptación y fecha-hora. Mostrar también el descargo médico en la PWA. Alcance aprobado en Decisión 038; los flujos actuales aún crean al paciente con `consentimiento_expreso=false`.
 
 - [x] Actualizar el índice maestro con un inventario fiel de los documentos presentes y sus estados. Queda decidir si se renombran los archivos heredados para que coincidan con sus títulos.
 - [x] Añadir el encabezado que faltaba a M-005 y contrastar M-006 a M-010 del DOC-203 con DOC-302.
 - [x] Aclarar los diagramas de `docs/DOC-300-BACKEND.md` para mostrar ambos clientes conectados a FastAPI y este a PostgreSQL.
 - [x] Revisar y aprobar el alcance de `docs/DOC-302-FrontEnd`, `docs/DOC-400-ModeloDeDatos.md` y `docs/DOC-500-BASE-DATOS.md`. Aprobación explícita del responsable registrada el 2026-11-28, tras cerrar el alcance de nombre y cifras (Decisiones 034–035).
-- [x] Redactar una propuesta de fases y entregables en `docs/ROADMAP.md`; pendiente de aprobación.
+- [x] Mantener `docs/ROADMAP.md` alineado con el avance comprobado, las decisiones aprobadas y los pendientes operativos. El responsable aprobó el plan de dos etapas el 2026-12-06 (Decisiones 041 y 043); alojamiento y respaldos/recuperación se reservan para la etapa remota.
 
 ## Decisiones de producto y negocio pendientes
 
@@ -53,8 +55,10 @@ Las prioridades son sugeridas para ordenar la revisión. Una propuesta no equiva
 - [x] Elegir y documentar React + TypeScript, React Router v7 Framework Mode como SPA con Vite, npm workspaces para dos apps y cliente API compartido, y `vite-plugin-pwa` solo en la PWA. DOC-302; Decisión 031.
 - [x] Definir que las lecturas son inmutables para todos los roles: no se editan ni eliminan; ante un error el paciente registra una nueva lectura (Decisión 024).
 - [x] Definir el alcance global de eventos de `audit_log`: seguridad, administración, relación clínica, umbrales, creación/acceso de lecturas y tokens (Decisión 027).
-- [ ] Confirmar antes de producción, con asesoría legal/privacidad, los plazos y obligaciones de conservación aplicables a datos de salud y registros de acceso generados en esta plataforma externa. El médico conserva su expediente en su propio sistema; esa separación de producto no determina por sí sola las obligaciones legales de PresionWeb.
-- [ ] Aclarar el alcance operativo de “disponible 24/7” (despliegue, respaldo, monitoreo y recuperación).
+- [ ] Definir derechos ARCO y plazos de conservación para lecturas y registros de acceso; el responsable informa que estos puntos siguen pendientes de validación específica. El médico conserva su expediente en su propio sistema; esa separación no resuelve por sí sola las obligaciones de PresionWeb.
+- [x] Definir al responsable del tratamiento como persona física y completar sus datos de contacto. Decisión 044; los datos completos quedan en la memoria del proyecto.
+- [ ] Cuando se definan ARCO y conservación, implementar esos procedimientos e integrar el contacto del responsable en el aviso final antes de publicarlo/usar datos reales.
+- [ ] Completar operación 24/7: objetivo aprobado 99.5% mensual (Decisión 040); elegir entre Vercel + Supabase, Railway y Render, y definir mantenimiento, respaldos/RPO, recuperación/RTO, monitoreo y atención de incidentes.
 
 ## Orden inicial sugerido
 
