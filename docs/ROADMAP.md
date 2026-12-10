@@ -36,7 +36,7 @@ El MVP aprobado en DOC-302, DOC-400 y DOC-500 comprende una PWA de paciente y un
 3. Cambiar la contraseña de pgAdmin4 antes de migrar desde esta computadora a un servidor diferente al local.
 4. Crear la base remota y aplicar migraciones; configurar secretos, HTTPS, dominio, CORS, proxies confiables, y `WEBAUTHN_RP_ID`/`WEBAUTHN_ORIGIN` para el dominio final.
 5. Configurar monitoreo, alertas, atención de incidentes y medición del objetivo aprobado de 99.5% de disponibilidad mensual.
-6. Antes del uso real, cerrar derechos ARCO y plazos de conservación e integrar en el aviso final los datos del responsable definidos en la Decisión 044.
+6. Antes del uso real, implementar el procedimiento ARCO, definir la conservación de registros de acceso asociados a pacientes, validar jurídicamente la aplicación de los plazos aprobados en las Decisiones 045–046 e integrar en el aviso final los datos del responsable de la Decisión 044.
 7. Ejecutar pruebas de humo y restauración en el entorno remoto; después habilitar pacientes solo cuando las condiciones anteriores estén satisfechas.
 
 **Criterio de salida:** entorno remoto documentado, asegurado y restaurable; disponibilidad medida; privacidad y consentimiento listos para el uso previsto. Elegir proveedor y fijar objetivos de respaldo/recuperación permanecen pendientes hasta esta etapa.
@@ -45,7 +45,7 @@ El MVP aprobado en DOC-302, DOC-400 y DOC-500 comprende una PWA de paciente y un
 
 - El objetivo aprobado es 99.5% de disponibilidad mensual (Decisión 040).
 - La selección de alojamiento y los objetivos/procedimientos de respaldo y recuperación no están decididos.
-- Los derechos ARCO y la conservación de lecturas y accesos siguen pendientes. El responsable del tratamiento y su contacto ya están definidos (Decisión 044); falta integrarlos en el aviso final.
+- Los plazos ARCO están definidos en la Decisión 046 y la conservación de datos clínicos por cinco años tras la baja en la Decisión 045; siguen pendientes el procedimiento ARCO operativo y la retención de accesos. El responsable y su contacto están definidos (Decisión 044); falta integrarlos en el aviso final.
 - No se utilizarán datos reales de pacientes para terminar las pruebas locales.
 - La app no estará disponible desde otros dispositivos mientras solo funcione en `localhost`; el acceso remoto corresponde a la etapa 2.
 

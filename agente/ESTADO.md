@@ -90,8 +90,9 @@ Actualiza este resumen cuando haya cambios verificables.
 - Decisión 038: antes de habilitar el uso de la plataforma, el paciente debe aceptar electrónicamente el aviso de privacidad mediante casilla; no se registrará firma física. Debe conservarse evidencia de aceptación y fecha-hora.
 - El modelo ya incluye `consentimiento_expreso` y `consentimiento_fecha`, pero los flujos de alta actuales guardan consentimiento falso y todavía no presentan el aviso ni bloquean el acceso. La implementación queda pendiente.
 - También queda pendiente mostrar en la PWA un descargo visible: no es canal de emergencias ni expediente clínico oficial, no diagnostica ni prescribe automáticamente, y ante síntomas graves se debe buscar atención de urgencia.
-- Decisión 044: el responsable del tratamiento será una persona física y sus datos de contacto están definidos en la memoria del proyecto. Aún falta incorporar el aviso y su aceptación; derechos ARCO, conservación y proveedor siguen pendientes.
-- Los derechos ARCO y los plazos de conservación para lecturas y registros de acceso siguen pendientes. No se fija política de bloqueo/supresión ni calendario hasta resolverlos.
+- Decisión 044: el responsable del tratamiento será una persona física y sus datos de contacto están definidos en la memoria del proyecto. Aún falta incorporar el aviso y su aceptación; el proveedor sigue pendiente.
+- Decisiones 045 y 046 (2026-12-09): los datos clínicos se conservarán cinco años después de la baja; el plazo para comunicar la determinación ARCO es de hasta veinte días y, si procede, hasta quince días para hacer efectivo el derecho. El procedimiento operativo ARCO y la conservación de registros de acceso asociados a pacientes siguen pendientes. La implementación requiere revisión jurídica final.
+- Revisión del borrador (2026-12-09): `docs/REVISION-ANOTADA-AVISO-PRIVACIDAD.md` refleja las Decisiones 045–046, mantiene pendientes el procedimiento operativo, la retención de registros de acceso, el proveedor y la validación jurídica final. La revisión no sustituye un dictamen jurídico.
 
 ## Disponibilidad y alojamiento (2026-12-06)
 

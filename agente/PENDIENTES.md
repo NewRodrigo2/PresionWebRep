@@ -15,6 +15,7 @@ Las prioridades son sugeridas para ordenar la revisión. Una propuesta no equiva
 - [x] Implementar límites de frecuencia para autenticación y activación/recuperación passkey, incluyendo respuestas 429. Evidencia (2026-12-06): buckets de tokens compartidos en PostgreSQL, claves HMAC, límites por origen y por cuenta/credencial/activación/código/operador, `Retry-After` y consumo de desafíos tras fallo terminal. Decisión 037 y DOC-500 actualizados; se añadió la migración `0002_rate_limit_buckets`.
 - [x] Añadir y ejecutar pruebas automatizadas para permisos, clasificación, inmutabilidad, WebAuthn, tokens y migraciones. Evidencia (2026-12-06): 18 pasaron con pytest sobre SQLite temporal; `alembic check` de solo lectura en PostgreSQL local reportó cero operaciones pendientes. El test WebAuthn simula una prueba inválida y su consumo; la verificación criptográfica real queda para integración antes del despliegue.
 - [ ] Implementar el aviso de privacidad y aceptación electrónica obligatoria antes de habilitar al paciente; registrar aceptación y fecha-hora. Mostrar también el descargo médico en la PWA. Alcance aprobado en Decisión 038; los flujos actuales aún crean al paciente con `consentimiento_expreso=false`.
+- [x] Preparar revisión anotada del borrador de aviso y ARCO. Evidencia (2026-12-09): `docs/REVISION-ANOTADA-AVISO-PRIVACIDAD.md` separa lo respaldado por decisiones de las propuestas, discrepancias y validaciones pendientes. La revisión no aprueba los plazos, el procedimiento ARCO ni el aviso final.
 
 - [x] Actualizar el índice maestro con un inventario fiel de los documentos presentes y sus estados. Queda decidir si se renombran los archivos heredados para que coincidan con sus títulos.
 - [x] Añadir el encabezado que faltaba a M-005 y contrastar M-006 a M-010 del DOC-203 con DOC-302.
@@ -55,9 +56,9 @@ Las prioridades son sugeridas para ordenar la revisión. Una propuesta no equiva
 - [x] Elegir y documentar React + TypeScript, React Router v7 Framework Mode como SPA con Vite, npm workspaces para dos apps y cliente API compartido, y `vite-plugin-pwa` solo en la PWA. DOC-302; Decisión 031.
 - [x] Definir que las lecturas son inmutables para todos los roles: no se editan ni eliminan; ante un error el paciente registra una nueva lectura (Decisión 024).
 - [x] Definir el alcance global de eventos de `audit_log`: seguridad, administración, relación clínica, umbrales, creación/acceso de lecturas y tokens (Decisión 027).
-- [ ] Definir derechos ARCO y plazos de conservación para lecturas y registros de acceso; el responsable informa que estos puntos siguen pendientes de validación específica. El médico conserva su expediente en su propio sistema; esa separación no resuelve por sí sola las obligaciones de PresionWeb.
+- [ ] Definir e implementar el procedimiento operativo ARCO y el plazo de conservación de los registros de acceso asociados a pacientes. Los plazos legales de respuesta (20 días) y ejecución (15 días) están aprobados en la Decisión 046; los datos clínicos se conservan cinco años después de la baja (Decisión 045). Validar jurídicamente la aplicación antes de publicar/usar datos reales.
 - [x] Definir al responsable del tratamiento como persona física y completar sus datos de contacto. Decisión 044; los datos completos quedan en la memoria del proyecto.
-- [ ] Cuando se definan ARCO y conservación, implementar esos procedimientos e integrar el contacto del responsable en el aviso final antes de publicarlo/usar datos reales.
+- [ ] Implementar el procedimiento ARCO y la política de conservación aprobada, e integrar los plazos y contacto del responsable en el aviso final antes de publicarlo/usar datos reales.
 - [ ] Completar operación 24/7: objetivo aprobado 99.5% mensual (Decisión 040); elegir entre Vercel + Supabase, Railway y Render, y definir mantenimiento, respaldos/RPO, recuperación/RTO, monitoreo y atención de incidentes.
 
 ## Orden inicial sugerido

@@ -787,3 +787,36 @@ Impacto
     • Los derechos ARCO, plazos de conservación y elección de proveedor de alojamiento permanecen pendientes.
 Estado
 APROBADA por instrucción explícita del responsable del proyecto.
+
+Decisión 045
+Fecha
+2026-12-09
+Nombre
+Conservación de datos clínicos durante cinco años tras la baja.
+Descripción
+Tras la baja de una cuenta de paciente, PresionWeb conservará por cinco años todos los datos clínicos del paciente. El plazo inicia en la fecha efectiva de baja. Al concluirlo, se suprimirán los datos clínicos, salvo que una obligación legal aplicable exija conservarlos por más tiempo; cualquier excepción deberá documentarse y limitarse a los datos y periodo necesarios.
+Motivo
+Establecer un plazo de conservación de los datos clínicos de PresionWeb posterior a la baja para completar la política de privacidad y orientar el procedimiento de cancelación y supresión.
+Impacto
+    • El aviso integral y simplificado describirán el periodo de cinco años después de la baja, sujeto a la revisión jurídica final de su aplicación.
+    • La baja debe registrar su fecha efectiva y activar el cómputo del plazo; al vencer, se deberá ejecutar la supresión conforme al procedimiento técnico que se defina.
+    • Esta decisión aplica a los datos clínicos del paciente. No fija por sí sola el plazo de conservación de los registros de acceso y demás auditorías asociadas al paciente, cuya retención requiere definición explícita.
+    • Los cinco años para auditoría del ciclo de tokens y los doce meses para seguridad general siguen rigiéndose por la Decisión 023; esta decisión no altera esos plazos.
+Estado
+APROBADA por instrucción explícita del responsable del proyecto. La implementación y revisión jurídica de su aplicación siguen pendientes.
+
+Decisión 046
+Fecha
+2026-12-09
+Nombre
+Plazos para responder y hacer efectivo un derecho ARCO.
+Descripción
+Para las solicitudes de derechos ARCO, PresionWeb comunicará la determinación en un plazo máximo de veinte días contados desde el día siguiente a la recepción. Si el ejercicio del derecho resulta procedente, lo hará efectivo en un plazo máximo de quince días contados desde el día siguiente a aquel en que se haya comunicado la respuesta.
+Motivo
+Alinear los plazos que se informarán a los titulares con el artículo 20 de la LFPDPPP vigente.
+Impacto
+    • El aviso no describirá estos plazos como días hábiles.
+    • Debe definirse e implementarse el procedimiento operativo para recibir, validar, resolver, comunicar y ejecutar solicitudes ARCO; esta decisión de plazos no define el canal ni los requisitos de la solicitud.
+    • La redacción y aplicación final se someterán a revisión jurídica junto con el aviso completo.
+Estado
+APROBADA por instrucción explícita del responsable del proyecto, con referencia al artículo 20 de la LFPDPPP vigente.
